@@ -89,5 +89,4 @@ id:['required', 'integer']
 
 # 備考
 
-- タグの使用回数(`tag_statuses.count`)はこの処理では変化しない。論理削除時に既に減算済みのため(`メモ削除api.md`参照)。
-- `article_statuses`の行は、メモの物理削除に伴い外部キーのCASCADEで削除される。
+- タグの使用回数(`tags.count`)はこの処理では変化しない。論理削除時に既に減算済みのため(`メモ削除api.md`参照)。

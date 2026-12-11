@@ -2,7 +2,7 @@
 
 [book_mark.md](../db/book_marks.md)
 
-count(閲覧数)は [book_mark_statuses.md](../db/book_mark_statuses.md) で管理する
+count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。
 
 has_tags(タグもちフラグ)は本体で持つ。既定値は false、boolean にキャストする。中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
 
@@ -34,9 +34,9 @@ user_id と 引数userId が同じなら true
 
 ## countIncrease
 
-`book_mark_statuses.count` を +1
+`count` を +1(`HasIncrementableCount` トレイト)
 
-※ status テーブル側を更新するので、本体の updated_at も edited_at も変わらない
+※ 本体の行を更新するので updated_at は変わるが、編集ではないので edited_at は変わらない
 
 ## hasBeenEditedSinceRetrieval
 
@@ -63,7 +63,7 @@ user_id と 引数userId が同じなら true
 
 - 作成時: `created_at` と同じ時刻(呼び出し側が明示した場合はその値)
 - 編集対象の属性が変わった保存、または `markAsEdited()` 後の保存: `updated_at` と同じ時刻
-- それ以外の保存、クエリビルダーの `update()`、論理削除(`delete()`)、status テーブルの更新: 変えない
+- それ以外の保存、クエリビルダーの `update()`、`increment()`(閲覧数の加算)、論理削除(`delete()`): 変えない
 
 ## salvage
 
@@ -76,10 +76,6 @@ deleted_at を nullにする
 ## tags
 
 中間テーブル(book_mark_tags) 経由でタグを取得
-
-## status
-
-`book_mark_statuses` を hasOne で取得
 
 # 備考
 

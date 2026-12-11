@@ -40,9 +40,7 @@ name:['required']
 
 - バリデーションチェック
 - 重複チェック
-- `DB::transaction`内で以下をまとめて実行する
-  - 登録
-  - status行(`tag_statuses`)の作成
+- `DB::transaction`内で登録
 - レスポンス返却
 
 # エラー

@@ -125,7 +125,6 @@ is_in_trashbox:['nullable', 'boolean']
 # 備考
 
 - 並び順は`sort`で指定した項目の降順。値が同じメモ同士は`id`の降順で決まる(ページ間で重複・欠落しないようにするため)。
-- `sort=count`の場合は、`article_statuses`の`count`をサブクエリで取得して並べ替える(JOINすると`created_at`などの列名が重複するため)。
 - `sort=edited_at`(既定)と`edited_at_range_*`は、ユーザーが内容を編集した日時(`articles.edited_at`)を使う。行の更新日時(`updated_at`)は、タグ削除による`has_tags`の変化などでも変わるため使わない(`articles.md`参照)。
 - ゴミ箱への移動・復元でも`edited_at`は変わらないため、ゴミ箱一覧も編集した順に並ぶ。
 - `is_tag_not_attached`は本体の`articles.has_tags`で判定する(`(user_id, has_tags, deleted_at, edited_at)`のインデックスを使う)。

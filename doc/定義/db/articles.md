@@ -4,6 +4,7 @@
 | ---------- | -------------- | ------------------- | -------- | ------------ | ------------ | ------------------------------------------------------------------------- |
 | id         | ID             | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                                                    |
 | user_id    | ユーザーID     | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）。複合インデックスの先頭（下記「インデックス」参照） |
+| count      | 閲覧数         | bigint(20) UNSIGNED | false    | 0            | false        | 閲覧数増加APIで加算される（`メモ閲覧数増加api.md`参照、下記「count」参照） |
 | star       | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
 | title      | タイトル       | varchar(255)        | false    |              | false        |                                                                           |
 | body       | 本文           | longtext            | false    |              | false        | md方式で記述される想定（`メモ/概要.md`参照）                              |
@@ -41,19 +42,24 @@
 旧システムでは`article`という名前を使っていた。
 テーブル名を変えるのは面倒なのでこれをそのままメモのテーブルとする
 
-`count`（閲覧数）は[`article_statuses.md`](./article_statuses.md)で管理する。
-
 ## updated_at と edited_at
 
 | カラム       | 意味                         | 変わるとき                                                                                     |
 | ------------ | ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `updated_at` | 行の更新日時（Laravel 標準） | 行を更新したとき全部（編集、`has_tags` の同期、ゴミ箱からの復元など）                          |
+| `updated_at` | 行の更新日時（Laravel 標準） | 行を更新したとき全部（編集、`has_tags` の同期、閲覧数の加算、ゴミ箱からの復元など）            |
 | `edited_at`  | ユーザーが内容を編集した日時 | 作成時（`created_at` と同じ時刻）と、タイトル・本文・星・タグを変更して保存したときだけ        |
 
 - 並べ替え・期間絞り込み・API のレスポンス・楽観的排他制御（`fetched_at` との比較）は、すべて `edited_at` を使う。`updated_at` は API に出さない。
 - タグ削除による `has_tags` の変化、閲覧数の加算、ゴミ箱への移動・復元では、`edited_at` は変わらない。そのため、並び順が変わったり、保存が競合として扱われたりしない。
 - 設定は `TracksEditedAt`（モデルのトレイト）だけが行う。生クエリでINSERTする場合（旧データ移行など）は、呼び出し側で設定する。
 - 関連 issue: #134
+
+## count
+
+- 閲覧数。閲覧数増加API（`HasIncrementableCount::countIncrease()`）だけが加算する。`$fillable` には含めない。
+- 加算は本体の行の更新なので `updated_at` は変わるが、`edited_at` は変わらない。並び順・排他制御は `edited_at` を使うため影響しない。
+- 閲覧数順の並べ替え（`sort=count`）用のインデックスは作らない。
+- #127 で `article_statuses` に分離していた。当時は `updated_at` が編集日時を兼ねており、閲覧数の加算で並び順が変わらないようにするためだった。#134 で `edited_at` を分けたことで分離の理由がなくなり、#139 で本体に戻して `article_statuses` を削除した。
 
 ## has_tags
 
