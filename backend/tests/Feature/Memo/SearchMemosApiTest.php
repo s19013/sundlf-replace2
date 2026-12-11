@@ -287,10 +287,8 @@ class SearchMemosApiTest extends TestCase
     public function test_sortにcountを指定すると閲覧数の多い順に取得できること(): void
     {
         $user = User::factory()->create();
-        $few = Memo::factory()->create(['user_id' => $user->id]);
-        $many = Memo::factory()->create(['user_id' => $user->id]);
-        Memo::whereKey($few->id)->update(['count' => 1]);
-        Memo::whereKey($many->id)->update(['count' => 3]);
+        $few = Memo::factory()->create(['user_id' => $user->id, 'count' => 1]);
+        $many = Memo::factory()->create(['user_id' => $user->id, 'count' => 3]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['sort' => 'count']));
 

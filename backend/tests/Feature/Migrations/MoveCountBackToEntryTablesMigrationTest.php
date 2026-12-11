@@ -121,15 +121,11 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
     public function test_downでstatusテーブルが作り直され本体のcountからゴミ箱内も含めて全行分のstatus行が作られること(): void
     {
         $this->migrateAll();
-        $memo = Memo::factory()->create(['created_at' => '2020-01-02 03:04:05']);
-        $trashedMemo = Memo::factory()->create();
+        $memo = Memo::factory()->create(['created_at' => '2020-01-02 03:04:05', 'count' => 3]);
+        $trashedMemo = Memo::factory()->create(['count' => 5]);
         $trashedMemo->delete();
-        $bookMark = BookMark::factory()->create();
-        $tag = Tag::factory()->create();
-        DB::table('articles')->where('id', $memo->id)->update(['count' => 3]);
-        DB::table('articles')->where('id', $trashedMemo->id)->update(['count' => 5]);
-        DB::table('book_marks')->where('id', $bookMark->id)->update(['count' => 7]);
-        DB::table('tags')->where('id', $tag->id)->update(['count' => 2]);
+        $bookMark = BookMark::factory()->create(['count' => 7]);
+        $tag = Tag::factory()->usageCount(2)->create();
 
         $this->rollbackAll();
 
