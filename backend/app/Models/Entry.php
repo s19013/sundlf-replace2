@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DefaultsCountToZero;
 use App\Models\Concerns\DetectsStaleData;
 use App\Models\Concerns\HasIncrementableCount;
 use App\Models\Concerns\HasOwner;
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 abstract class Entry extends Model
 {
-    use DetectsStaleData,
+    use DefaultsCountToZero,
+        DetectsStaleData,
         HasIncrementableCount,
         HasOwner,
         SoftDeletes,

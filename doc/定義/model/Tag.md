@@ -2,7 +2,7 @@
 
 [tags](../db/tags.md)
 
-count(使用回数)は本体で持つ。integer にキャストする。メモ関連のUsecaseだけが増減するため、`$fillable` には含めない。
+count(使用回数)は本体で持つ。integer にキャストする。メモ関連のUsecaseだけが増減するため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
 
 edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [tags.md](../db/tags.md) を参照。
 

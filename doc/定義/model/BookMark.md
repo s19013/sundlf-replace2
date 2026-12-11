@@ -2,7 +2,7 @@
 
 [book_mark.md](../db/book_marks.md)
 
-count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。
+count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
 
 has_tags(タグもちフラグ)は本体で持つ。既定値は false、boolean にキャストする。中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
 

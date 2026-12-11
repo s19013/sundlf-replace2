@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DefaultsCountToZero;
 use App\Models\Concerns\HasOwner;
 use App\Models\Concerns\TracksEditedAt;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
 class Tag extends Model
 {
     /** @use HasFactory<\Database\Factories\TagFactory> */
-    use HasFactory, HasOwner, TracksEditedAt;
+    use DefaultsCountToZero, HasFactory, HasOwner, TracksEditedAt;
 
     /**
      * The attributes that are mass assignable.
