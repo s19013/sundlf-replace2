@@ -29,7 +29,8 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
 
     /**
      * 今回のマイグレーションを新しい順に`down()`し、移行前の構造(`count`はstatusテーブルだけにある)にしてから検証する。
-     * カラムの追加・削除だけでテーブルを作り直さないため、RefreshDatabaseのトランザクション内で実行してよい。
+     * 2026_12_11_090403はstatusテーブルをdrop/createするが、テストDB(SQLite)ではDDLもトランザクション内で実行されるので、テスト終了時に元のスキーマへ戻る。
+     * MySQLではDDLで暗黙のコミットが走りRefreshDatabaseのロールバックが効かないため、このテストはSQLiteであることが前提。
      */
     protected function setUp(): void
     {
