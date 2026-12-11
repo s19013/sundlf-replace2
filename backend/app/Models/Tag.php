@@ -39,16 +39,4 @@ class Tag extends Model
     {
         return ['name'];
     }
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'count' => 'integer',
-        ];
-    }
 }
