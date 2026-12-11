@@ -5,7 +5,7 @@ namespace App\Usecases\Memo;
 use App\Facades\Authenticated;
 use App\Http\Requests\Memo\DeleteMemoRequest;
 use App\Models\Memo;
-use App\Models\TagStatus;
+use App\Models\Tag;
 use App\Usecases\Concerns\AssertOwner;
 use App\Usecases\Concerns\FindsModelOrFail;
 use Illuminate\Http\JsonResponse;
@@ -37,7 +37,7 @@ class DeleteMemoUsecase
             $tagIds = $locked->tags()->pluck('tags.id');
 
             if ($tagIds->isNotEmpty()) {
-                TagStatus::whereIn('tag_id', $tagIds)->decrement('count');
+                Tag::whereIn('id', $tagIds)->decrement('count');
             }
 
             $locked->delete();

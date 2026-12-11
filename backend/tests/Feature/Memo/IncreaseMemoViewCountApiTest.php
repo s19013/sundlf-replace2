@@ -29,29 +29,27 @@ class IncreaseMemoViewCountApiTest extends TestCase
         $response = $this->actingAs($user)->spaPost("/api/memos/view-count/increase/{$memo->id}");
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('article_statuses', ['article_id' => $memo->id, 'count' => 1]);
+        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'count' => 1]);
     }
 
-    public function test_updated_atとedited_atが更新されないこと(): void
+    public function test_edited_atが更新されないこと(): void
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create([
             'user_id' => $user->id,
-            'updated_at' => now()->subMinutes(5),
             'edited_at' => now()->subMinutes(5),
         ]);
         $before = $memo->fresh();
-        if ($before?->updated_at === null) {
-            $this->fail('updated_at was not set.');
+        if ($before === null) {
+            $this->fail('Memo was not found.');
         }
 
         $this->actingAs($user)->spaPost("/api/memos/view-count/increase/{$memo->id}");
 
         $freshMemo = $memo->fresh();
-        if ($freshMemo === null || $freshMemo->updated_at === null) {
+        if ($freshMemo === null) {
             $this->fail('Memo was not found after refresh.');
         }
-        $this->assertTrue($freshMemo->updated_at->eq($before->updated_at));
         $this->assertTrue($freshMemo->edited_at->eq($before->edited_at));
     }
 

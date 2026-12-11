@@ -14,7 +14,7 @@ class GetAllTagsUsecase
     {
         $user = Authenticated::user();
 
-        $tags = $user->tags()->with('status')->get();
+        $tags = $user->tags()->get();
 
         if ($tags->isEmpty()) {
             throw new NotFoundException('タグが登録されていません。');

@@ -53,8 +53,8 @@ class DeleteMemoApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}");
 
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag1->id, 'count' => 0]);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag2->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'count' => 0]);
     }
 
     public function test_タグなしメモを論理削除できること(): void

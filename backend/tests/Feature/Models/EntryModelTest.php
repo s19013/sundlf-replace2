@@ -22,27 +22,19 @@ class EntryModelTest extends TestCase
         }
     }
 
-    public function test_count_increase_increments_count_without_touching_updated_at(): void
+    public function test_count_increase_increments_count_without_touching_edited_at(): void
     {
-        $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $memo = Memo::factory()->create(['edited_at' => now()->subMinutes(5)]);
+        $bookMark = BookMark::factory()->create(['edited_at' => now()->subMinutes(5)]);
 
         foreach ([$memo, $bookMark] as $model) {
-            $originalUpdatedAt = $model->updated_at;
-            if ($originalUpdatedAt === null) {
-                $this->fail('updated_at was not set.');
-            }
+            $originalEditedAt = $model->edited_at;
 
             $model->countIncrease();
             $model->refresh();
 
-            $updatedAtAfterIncrease = $model->updated_at;
-            if ($updatedAtAfterIncrease === null) {
-                $this->fail('updated_at was not set after refresh.');
-            }
-
-            $this->assertSame(1, $model->status?->count);
-            $this->assertTrue($updatedAtAfterIncrease->eq($originalUpdatedAt));
+            $this->assertSame(1, $model->count);
+            $this->assertTrue($model->edited_at->eq($originalEditedAt));
         }
     }
 

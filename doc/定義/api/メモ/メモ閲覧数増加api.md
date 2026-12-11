@@ -36,7 +36,7 @@ id:['required', 'integer']
 
 - メモ取得
 - メモの作成者idとログイン者のid確認
-- 閲覧数増加処理(`article_statuses.count` を +1)
+- 閲覧数増加処理(`articles.count` を +1)
 
 # エラー
 
@@ -66,7 +66,7 @@ id:['required', 'integer']
 
 # 備考
 
-- 閲覧数(`count`)は`article_statuses`で管理しているため、加算しても`articles.updated_at`も`articles.edited_at`も変わらない。検索の編集日時順や、楽観的排他制御(`fetched_at`との比較)に影響を与えない。
+- 加算は本体の行の更新なので`articles.updated_at`は変わるが、`articles.edited_at`は変わらない。検索の編集日時順や、楽観的排他制御(`fetched_at`との比較)は`edited_at`を使うため影響を与えない。
 
 ## なぜ個別に増加apiを設けるのか
 

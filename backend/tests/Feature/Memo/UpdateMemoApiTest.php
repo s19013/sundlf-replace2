@@ -56,32 +56,10 @@ class UpdateMemoApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $oldTag->id, 'count' => 0]);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $newTag->id, 'count' => 1]);
+        $this->assertDatabaseHas('tags', ['id' => $oldTag->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $newTag->id, 'count' => 1]);
         $this->assertDatabaseHas('article_tags', ['article_id' => $memo->id, 'tag_id' => $newTag->id]);
         $this->assertDatabaseMissing('article_tags', ['article_id' => $memo->id, 'tag_id' => $oldTag->id]);
-    }
-
-    public function test_タグを付け替えてもタグのupdated_atは更新されないこと(): void
-    {
-        $user = User::factory()->create();
-        $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $oldTag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
-        $newTag = Tag::factory()->create(['user_id' => $user->id]);
-        $memo->tags()->attach($oldTag->id);
-        $oldTagUpdatedAt = $oldTag->updated_at?->toIso8601String();
-        $newTagUpdatedAt = $newTag->updated_at?->toIso8601String();
-
-        $this->travel(1)->minutes();
-
-        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
-            'tags' => [$newTag->id],
-            'fetched_at' => now()->toIso8601String(),
-        ]);
-
-        $response->assertStatus(200);
-        $this->assertSame($oldTagUpdatedAt, $oldTag->fresh()?->updated_at?->toIso8601String());
-        $this->assertSame($newTagUpdatedAt, $newTag->fresh()?->updated_at?->toIso8601String());
     }
 
     public function test_タグを付け替えて使用回数が増減してもタグのedited_atは更新されないこと(): void
@@ -102,10 +80,10 @@ class UpdateMemoApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $freshOldTag = $oldTag->fresh(['status']);
-        $freshNewTag = $newTag->fresh(['status']);
-        $this->assertSame(0, $freshOldTag?->status?->count);
-        $this->assertSame(1, $freshNewTag?->status?->count);
+        $freshOldTag = $oldTag->fresh();
+        $freshNewTag = $newTag->fresh();
+        $this->assertSame(0, $freshOldTag?->count);
+        $this->assertSame(1, $freshNewTag?->count);
         $this->assertNotNull($oldTagEditedAt);
         $this->assertSame($oldTagEditedAt, $freshOldTag->edited_at->toIso8601String());
         $this->assertSame($newTagEditedAt, $freshNewTag->edited_at->toIso8601String());

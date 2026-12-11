@@ -3,7 +3,6 @@
 namespace Tests\Feature\Memo;
 
 use App\Models\Memo;
-use App\Models\MemoStatus;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -171,22 +170,6 @@ class SearchMemosApiTest extends TestCase
         $response->assertJsonPath('memos.0.id', $memoWithoutTag->id);
     }
 
-    public function test_is_tag_not_attachedでstatus行が無いメモもタグ無しとして絞り込めること(): void
-    {
-        $user = User::factory()->create();
-        $memo = Memo::factory()->create(['user_id' => $user->id]);
-        // イベントを通さずに作られた場合などを模擬する
-        MemoStatus::whereKey($memo->id)->delete();
-
-        $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query([
-            'is_tag_not_attached' => '1',
-        ]));
-
-        $response->assertStatus(200);
-        $response->assertJsonCount(1, 'memos');
-        $response->assertJsonPath('memos.0.id', $memo->id);
-    }
-
     public function test_is_tag_not_attachedは本体のhas_tagsで絞り込むこと(): void
     {
         $user = User::factory()->create();
@@ -304,10 +287,8 @@ class SearchMemosApiTest extends TestCase
     public function test_sortにcountを指定すると閲覧数の多い順に取得できること(): void
     {
         $user = User::factory()->create();
-        $few = Memo::factory()->create(['user_id' => $user->id]);
-        $many = Memo::factory()->create(['user_id' => $user->id]);
-        $few->status()->update(['count' => 1]);
-        $many->status()->update(['count' => 3]);
+        $few = Memo::factory()->create(['user_id' => $user->id, 'count' => 1]);
+        $many = Memo::factory()->create(['user_id' => $user->id, 'count' => 3]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['sort' => 'count']));
 

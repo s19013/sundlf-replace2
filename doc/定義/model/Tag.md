@@ -2,7 +2,7 @@
 
 [tags](../db/tags.md)
 
-count(使用回数)は [tag_statuses.md](../db/tag_statuses.md) で管理する
+count(使用回数)は本体で持つ。integer にキャストする。メモ関連のUsecaseだけが増減するため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
 
 edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [tags.md](../db/tags.md) を参照。
 
@@ -29,15 +29,11 @@ user_id と 引数userId が同じなら true
 
 ほかはテーブル定義を参照
 
-## status
-
-`tag_statuses` を hasOne で取得
-
 # 備考
 
 ## count(使用回数)の増減
 
-増減の対象は `tag_statuses.count`。`tags` 側を更新しないので、`tags.updated_at` も `tags.edited_at` も変わらない(タグ検索の編集日時順に影響しない)。
+増減の対象は `tags.count`。`tags.updated_at` は変わるが、`tags.edited_at` は変わらない(タグ検索の編集日時順に影響しない)。
 
 当初は「リポジトリに作成予定」としていたが、実装ではモデルやリポジトリにメソッドは作らず、
 メモ関連のUsecase内で増減処理(`increment('count')` / `decrement('count')`)を直接呼んでいる。

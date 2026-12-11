@@ -5,9 +5,10 @@
 | id         | ID           | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                       |
 | name       | タグ名       | varchar(255)        | false    |              | false        |                                              |
 | user_id    | ユーザーID   | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）、`tags_user_id_index` |
+| count      | 使用回数     | bigint(20) UNSIGNED | false    | 0            | false        | 紐づくメモの数（下記「count」参照）          |
 | created_at | 作成日時     | timestamp           | true     | NULL         | false        |                                              |
 | updated_at | 行の更新日時 | timestamp           | true     | NULL         | false        | 行を更新するたびに変わる（Laravel 標準）     |
-| edited_at  | 編集日時     | timestamp           | false    |              | false        | ユーザーがタグ名を編集した日時               |
+| edited_at  | 編集日時     | timestamp           | false    |              | true         | ユーザーがタグ名を編集した日時、`(user_id, edited_at)` の複合インデックス |
 
 # リレーション
 
@@ -32,16 +33,21 @@
 
 # 備考
 
-`count`（使用回数）は[`tag_statuses.md`](./tag_statuses.md)で管理する。
+## count
+
+- 紐づくメモの数。メモの作成・更新では差分だけ増減し、メモの論理削除で減らし、復元で戻す。完全削除では触らない。
+- 増減は複数のタグをまとめて行うため、モデルにメソッドは作らず、メモ関連のUsecaseで `Tag::whereIn('id', …)->increment('count')` / `decrement('count')` を直接呼ぶ。
+- 旧データの移行(`legacy:import`)では旧データの `count`（ブックマークの紐付けも数えている）を使わず、紐付けの移行後に「ゴミ箱にないメモへの `article_tags` の数」を計算して入れる。
+- #127 で `tag_statuses` に分離していた。当時は増減のたびに `tags.updated_at` が変わり、タグ検索の更新日順に影響していた（#122）ため。#134 で `edited_at` を分けたことで分離の理由がなくなり、#139 で本体に戻して `tag_statuses` を削除した。
 
 ## updated_at と edited_at
 
 メモ（[`articles.md`](./articles.md)）と同じ考え方で、2つの日時を分けている。
 
 - `edited_at` が変わるのは、作成時（`created_at` と同じ時刻）と、タグ名を変更して保存したときだけ。同じ名前で保存しても変わらない。
-- メモへの紐付けの追加・解除、メモのゴミ箱への移動・復元による使用回数の増減は `tag_statuses` への更新なので、`edited_at` も `updated_at` も変わらない。
+- メモへの紐付けの追加・解除、メモのゴミ箱への移動・復元による使用回数の増減では、`updated_at` は変わるが `edited_at` は変わらない。
 - タグ検索の並べ替え（`sort=edited_at`）と API のレスポンスは `edited_at` を使う。`updated_at` は API に出さない。
-- タグの件数は少ない（1,000件の `sort=count` で1.7ms）ため、`edited_at` 用のインデックスは作らない。
+- タグ一覧の既定の並び順（`edited_at` 降順）用に、`(user_id, edited_at)` の複合インデックスがある（`2026_11_14_132716` で作成）。`sort=count` 用のインデックスは、タグの件数が少ない（1,000件で1.7ms）ため作らない。
 
 削除について
 論理削除は行わず、物理削除

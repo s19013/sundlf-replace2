@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
  * 作成時と、ユーザーが内容を編集した保存のときだけ、`edited_at`を`created_at`・`updated_at`と同じ時刻で設定する。
  *
  * `updated_at`は行の更新日時で、編集以外の更新(has_tagsの同期など)でも変わる。
- * クエリビルダーの`update()`・SoftDeletesの論理削除・status行の更新は`updateTimestamps()`を通らないため、`edited_at`は変わらない。
+ * クエリビルダーの`update()`・SoftDeletesの論理削除・`increment()`/`decrement()`は`updateTimestamps()`を通らないため、`edited_at`は変わらない。
  * 編集対象の属性は各モデルが`editableAttributes()`で明示する。`$fillable`とは連動しない。
  * `edited_at`のdatetimeキャストもこのトレイトが登録するため、モデル側の`casts()`には書かない。
  *

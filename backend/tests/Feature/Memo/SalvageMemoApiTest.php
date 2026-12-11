@@ -46,8 +46,8 @@ class SalvageMemoApiTest extends TestCase
 
         $this->actingAs($user)->spaPost("/api/memos/{$memo->id}/salvage");
 
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag1->id, 'count' => 1]);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag2->id, 'count' => 1]);
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'count' => 1]);
+        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'count' => 1]);
     }
 
     public function test_タグなしメモを復元できること(): void

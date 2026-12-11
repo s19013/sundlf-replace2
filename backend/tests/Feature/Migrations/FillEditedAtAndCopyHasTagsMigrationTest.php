@@ -3,9 +3,7 @@
 namespace Tests\Feature\Migrations;
 
 use App\Models\BookMark;
-use App\Models\BookMarkStatus;
 use App\Models\Memo;
-use App\Models\MemoStatus;
 use App\Models\Tag;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -24,9 +22,31 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
     {
         parent::setUp();
 
-        $migration = require database_path('migrations/2026_11_14_132716_finalize_edited_at_and_has_tags_on_articles_book_marks_and_tags_tables.php');
-        assert($migration instanceof Migration && method_exists($migration, 'down'));
-        $migration->down();
+        // 新しい順に取り消す
+        $laterMigrationFileNames = [
+            '2026_12_11_090403_drop_article_statuses_book_mark_statuses_and_tag_statuses_tables.php',
+            '2026_12_11_085900_copy_count_from_status_tables_to_articles_book_marks_and_tags_tables.php',
+            '2026_12_11_085859_add_count_to_articles_book_marks_and_tags_tables.php',
+            '2026_11_14_132716_finalize_edited_at_and_has_tags_on_articles_book_marks_and_tags_tables.php',
+        ];
+
+        foreach ($laterMigrationFileNames as $fileName) {
+            $migration = require database_path("migrations/{$fileName}");
+            assert($migration instanceof Migration && method_exists($migration, 'down'));
+            $migration->down();
+        }
+    }
+
+    /**
+     * status行は作成時に自動では作られないため、テストごとに用意する。
+     */
+    private function insertStatusRow(Memo|BookMark $entry, bool $hasTags): void
+    {
+        [$tableName, $keyName] = $entry instanceof Memo
+            ? ['article_statuses', 'article_id']
+            : ['book_mark_statuses', 'book_mark_id'];
+
+        DB::table($tableName)->insert([$keyName => $entry->id, 'has_tags' => $hasTags]);
     }
 
     private function runMigration(string $method): void
@@ -107,10 +127,11 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
         $trashedBookMark = BookMark::factory()->create();
         $trashedBookMark->delete();
 
-        MemoStatus::whereKey($memo->id)->update(['has_tags' => true]);
-        MemoStatus::whereKey($trashedMemo->id)->update(['has_tags' => true]);
-        BookMarkStatus::whereKey($bookMark->id)->update(['has_tags' => true]);
-        BookMarkStatus::whereKey($trashedBookMark->id)->update(['has_tags' => true]);
+        $this->insertStatusRow($memo, true);
+        $this->insertStatusRow($memoWithoutTags, false);
+        $this->insertStatusRow($trashedMemo, true);
+        $this->insertStatusRow($bookMark, true);
+        $this->insertStatusRow($trashedBookMark, true);
 
         $this->runMigration('up');
 
@@ -125,8 +146,6 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
     {
         $memo = Memo::factory()->create();
         $bookMark = BookMark::factory()->create();
-        DB::table('article_statuses')->delete();
-        DB::table('book_mark_statuses')->delete();
 
         $this->runMigration('up');
 
@@ -139,8 +158,8 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
         $memo = Memo::factory()->create();
         $bookMark = BookMark::factory()->create();
         $tag = Tag::factory()->create();
-        MemoStatus::whereKey($memo->id)->update(['has_tags' => true]);
-        BookMarkStatus::whereKey($bookMark->id)->update(['has_tags' => true]);
+        $this->insertStatusRow($memo, true);
+        $this->insertStatusRow($bookMark, true);
         $memoUpdatedAt = DB::table('articles')->where('id', $memo->id)->value('updated_at');
         $bookMarkUpdatedAt = DB::table('book_marks')->where('id', $bookMark->id)->value('updated_at');
         $tagUpdatedAt = DB::table('tags')->where('id', $tag->id)->value('updated_at');
@@ -164,9 +183,12 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
 
         DB::table('articles')->whereIn('id', [$memo->id, $trashedMemo->id])->update(['has_tags' => true]);
         DB::table('book_marks')->where('id', $bookMark->id)->update(['has_tags' => true]);
-        // 本体がfalseのときに、statusがfalseへ書き戻されることも確認する
-        MemoStatus::whereKey($memoWithoutTags->id)->update(['has_tags' => true]);
-        BookMarkStatus::whereKey($bookMarkWithoutTags->id)->update(['has_tags' => true]);
+        // 書き戻しを確認できるよう、statusには本体と逆の値を入れておく
+        $this->insertStatusRow($memo, false);
+        $this->insertStatusRow($memoWithoutTags, true);
+        $this->insertStatusRow($trashedMemo, false);
+        $this->insertStatusRow($bookMark, false);
+        $this->insertStatusRow($bookMarkWithoutTags, true);
 
         $this->runMigration('down');
 

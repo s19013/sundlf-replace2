@@ -38,7 +38,7 @@ class UpdateMemoUsecase
             }
 
             if ($request->filled('fetched_at') && $locked->hasBeenEditedSinceRetrieval($request->string('fetched_at')->toString())) {
-                $locked->load(['status', 'tags.status']);
+                $locked->load('tags');
 
                 throw new StaleDataException(
                     ['保存できませんでした。', '他の画面で記事が更新されています。', '競合状態を修正してください'],

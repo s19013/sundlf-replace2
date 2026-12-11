@@ -59,7 +59,7 @@ class CompletelyDeleteMemoApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}/completely");
 
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
     }
 
     // --- 異常系 ---

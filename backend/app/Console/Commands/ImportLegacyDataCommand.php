@@ -37,9 +37,6 @@ class ImportLegacyDataCommand extends Command
 
     /** @var list<string> truncate用。子から親の順 */
     private const TABLES_CHILD_TO_PARENT = [
-        'book_mark_statuses',
-        'tag_statuses',
-        'article_statuses',
         'book_mark_tags',
         'article_tags',
         'book_marks',
@@ -85,6 +82,7 @@ class ImportLegacyDataCommand extends Command
                 $this->importBookMarks($legacy, $chunk);
                 $this->importArticleTags($legacy, $chunk);
                 $this->importBookMarkTags($legacy, $chunk);
+                $this->recalculateTagCounts();
             });
         } catch (Throwable $e) {
             $this->error('移行中にエラーが発生したため、変更はすべてロールバックされました。');
@@ -273,6 +271,7 @@ class ImportLegacyDataCommand extends Command
                     return [
                         'id' => $row->id,
                         'user_id' => $row->user_id,
+                        'count' => $row->count,
                         'star' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'body' => $row->body,
@@ -281,14 +280,6 @@ class ImportLegacyDataCommand extends Command
                         'created_at' => $row->created_at,
                         'updated_at' => $row->updated_at,
                         'edited_at' => $this->legacyEditedAt($row),
-                    ];
-                })->all());
-                // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-                DB::table('article_statuses')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'article_id' => $row->id,
-                        'count' => $row->count,
-                        'created_at' => $row->created_at,
                     ];
                 })->all());
                 $bar->advance($rows->count());
@@ -313,6 +304,7 @@ class ImportLegacyDataCommand extends Command
                     return [
                         'id' => $row->id,
                         'user_id' => $row->user_id,
+                        'count' => $row->count,
                         'star' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'url' => $row->url,
@@ -321,14 +313,6 @@ class ImportLegacyDataCommand extends Command
                         'created_at' => $row->created_at,
                         'updated_at' => $row->updated_at,
                         'edited_at' => $this->legacyEditedAt($row),
-                    ];
-                })->all());
-                // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-                DB::table('book_mark_statuses')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'book_mark_id' => $row->id,
-                        'count' => $row->count,
-                        'created_at' => $row->created_at,
                     ];
                 })->all());
                 $bar->advance($rows->count());
@@ -404,8 +388,9 @@ class ImportLegacyDataCommand extends Command
         // **論理削除済み(`deleted_at`が非NULL)の場合**: `tags` へ移行しない。
         // **論理削除済みタグを参照する`article_tags`/`book_mark_tags`行の場合**: 中間テーブルへ移行しない。
         // **有効なタグ同士で重複する場合**: 後続行の名前を `"{元の名前}(旧タグID:{id})"` にリネームして移行する。
+        // `count`は旧データの値(ブックマークの紐付けも数えている)を使わず、紐付けの移行後にrecalculateTagCountsで計算する。
         $rows = $legacy->table('tags')
-            ->select('id', 'name', 'user_id', 'count', 'created_at', 'updated_at')
+            ->select('id', 'name', 'user_id', 'created_at', 'updated_at')
             ->whereNull('deleted_at')
             ->orderBy('id')
             ->get();
@@ -424,16 +409,9 @@ class ImportLegacyDataCommand extends Command
                 'edited_at' => $this->legacyEditedAt($row),
             ];
         });
-        $counts = $rows->pluck('count', 'id');
 
         foreach ($mapped->chunk($chunk) as $batch) {
             DB::table('tags')->insert($batch->values()->all());
-            // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-            DB::table('tag_statuses')->insert($batch->map(fn (array $tag): array => [
-                'tag_id' => $tag['id'],
-                'count' => $counts[$tag['id']],
-                'created_at' => $tag['created_at'],
-            ])->values()->all());
             $bar->advance($batch->count());
         }
 
@@ -499,5 +477,23 @@ class ImportLegacyDataCommand extends Command
 
         $bar->finish();
         $this->newLine();
+    }
+
+    /**
+     * `tags.count`(使用回数)を、移行したメモの紐付けのうちゴミ箱にないメモの数で計算する。
+     * アプリはメモの紐付け・論理削除・復元でだけ増減するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
+     * 旧データの`count`はブックマークの紐付けも数えており、移行しない紐付けの分も差し引かれていないため使わない。
+     */
+    private function recalculateTagCounts(): void
+    {
+        $this->info('tags の使用回数を計算しています...');
+
+        DB::table('tags')->update([
+            'count' => DB::raw(
+                '(SELECT COUNT(*) FROM article_tags'
+                .' INNER JOIN articles ON articles.id = article_tags.article_id'
+                .' WHERE article_tags.tag_id = tags.id AND articles.deleted_at IS NULL)'
+            ),
+        ]);
     }
 }

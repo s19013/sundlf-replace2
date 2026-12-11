@@ -4,6 +4,7 @@
 | ---------- | -------------- | ------------------- | -------- | ------------ | ------------ | ------------------------------------------------------------------------- |
 | id         | ID             | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                                                    |
 | user_id    | ユーザーID     | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）。複合インデックスの先頭（下記「インデックス」参照） |
+| count      | 閲覧数         | bigint(20) UNSIGNED | false    | 0            | false        | 閲覧数                                                                    |
 | star       | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
 | title      | タイトル       | varchar(255)        | false    |              | false        |                                                                           |
 | url        | URL            | longtext            | false    |              | false        | ブックマーク先のURL                                                       |
@@ -34,8 +35,7 @@
 
 # 備考
 
-`count`（閲覧数）は[`book_mark_statuses.md`](./book_mark_statuses.md)で管理する。
 
-`updated_at` と `edited_at` の違い、`has_tags` の同期方法は、[`articles.md`](./articles.md)と同じ。編集とみなす属性は、タイトル・URL・星・タグ。
+`count` の扱い、`updated_at` と `edited_at` の違い、`has_tags` の同期方法は、[`articles.md`](./articles.md)と同じ。編集とみなす属性は、タイトル・URL・星・タグ。
 
 ブックマークの API はまだ無いため、現時点ではデータ層（テーブル・モデル・同期処理）だけが対象。
