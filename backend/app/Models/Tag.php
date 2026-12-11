@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property string $name
  * @property int $user_id
+ * @property int $count
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon $edited_at
@@ -39,6 +40,18 @@ class Tag extends Model
     protected function editableAttributes(): array
     {
         return ['name'];
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'count' => 'integer',
+        ];
     }
 
     /**

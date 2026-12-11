@@ -7,7 +7,6 @@ use App\Facades\Authenticated;
 use App\Http\Requests\Tag\SearchTagRequest;
 use App\Http\Resources\PaginationResource;
 use App\Http\Resources\TagResource;
-use App\Models\TagStatus;
 use App\Tools\SearchToolKit;
 use Illuminate\Http\JsonResponse;
 
@@ -35,14 +34,8 @@ class SearchTagsUsecase
         $itemNumber = $request->integer('item_number') ?: 10;
         $page = $request->integer('page', 1);
 
-        // 使用回数はtag_statusesにあるため、サブクエリで並べ替える
-        $sortColumn = $sort === 'count'
-            ? TagStatus::select('count')->whereColumn('tag_statuses.tag_id', 'tags.id')
-            : $sort;
-
         // count等は同値になりやすく、順序が不定だとページ間で重複・欠落するためidを第2キーにする
-        $tags = $query->with('status')
-            ->orderBy($sortColumn, 'desc')
+        $tags = $query->orderBy($sort, 'desc')
             ->orderBy('id', 'desc')
             ->paginate($itemNumber, page: $page);
 

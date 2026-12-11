@@ -68,7 +68,7 @@ class CreateMemoApiTest extends TestCase
         $memoId = $response->json('id');
 
         $this->assertDatabaseHas('article_tags', ['article_id' => $memoId, 'tag_id' => $tag->id]);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $tag->id, 'count' => 1]);
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 1]);
     }
 
     public function test_タグを指定して作成するとhas_tagsがtrueになること(): void
@@ -125,7 +125,7 @@ class CreateMemoApiTest extends TestCase
         $this->assertNotNull($memoId);
 
         $this->assertDatabaseMissing('article_tags', ['article_id' => $memoId, 'tag_id' => $otherTag->id]);
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => $otherTag->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $otherTag->id, 'count' => 0]);
     }
 
     // --- 異常系 ---

@@ -47,15 +47,15 @@ class CreateTagApiTest extends TestCase
         ]);
     }
 
-    public function test_登録するとtag_statusesテーブルにもレコードが作成されること(): void
+    public function test_登録すると使用回数が0で作成されること(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)->spaPost('/api/tags', ['name' => '新タグ']);
 
-        $tag = Tag::where('user_id', $user->id)->where('name', '新タグ')->firstOrFail();
-        $this->assertDatabaseHas('tag_statuses', [
-            'tag_id' => $tag->id,
+        $this->assertDatabaseHas('tags', [
+            'user_id' => $user->id,
+            'name' => '新タグ',
             'count' => 0,
         ]);
     }

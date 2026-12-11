@@ -16,7 +16,7 @@ class TagResource extends JsonResource
         return [
             'id' => (int) $this->id,
             'name' => (string) $this->name,
-            'count' => (int) $this->status?->count,
+            'count' => (int) $this->count,
             'created_at' => $this->created_at,
             'edited_at' => $this->edited_at,
         ];
