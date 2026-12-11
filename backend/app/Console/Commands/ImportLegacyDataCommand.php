@@ -37,9 +37,6 @@ class ImportLegacyDataCommand extends Command
 
     /** @var list<string> truncate用。子から親の順 */
     private const TABLES_CHILD_TO_PARENT = [
-        'book_mark_statuses',
-        'tag_statuses',
-        'article_statuses',
         'book_mark_tags',
         'article_tags',
         'book_marks',
@@ -273,6 +270,7 @@ class ImportLegacyDataCommand extends Command
                     return [
                         'id' => $row->id,
                         'user_id' => $row->user_id,
+                        'count' => $row->count,
                         'star' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'body' => $row->body,
@@ -281,14 +279,6 @@ class ImportLegacyDataCommand extends Command
                         'created_at' => $row->created_at,
                         'updated_at' => $row->updated_at,
                         'edited_at' => $this->legacyEditedAt($row),
-                    ];
-                })->all());
-                // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-                DB::table('article_statuses')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'article_id' => $row->id,
-                        'count' => $row->count,
-                        'created_at' => $row->created_at,
                     ];
                 })->all());
                 $bar->advance($rows->count());
@@ -313,6 +303,7 @@ class ImportLegacyDataCommand extends Command
                     return [
                         'id' => $row->id,
                         'user_id' => $row->user_id,
+                        'count' => $row->count,
                         'star' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'url' => $row->url,
@@ -321,14 +312,6 @@ class ImportLegacyDataCommand extends Command
                         'created_at' => $row->created_at,
                         'updated_at' => $row->updated_at,
                         'edited_at' => $this->legacyEditedAt($row),
-                    ];
-                })->all());
-                // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-                DB::table('book_mark_statuses')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'book_mark_id' => $row->id,
-                        'count' => $row->count,
-                        'created_at' => $row->created_at,
                     ];
                 })->all());
                 $bar->advance($rows->count());
@@ -419,21 +402,15 @@ class ImportLegacyDataCommand extends Command
                 'id' => $row->id,
                 'name' => $duplicate['renamed_name'] ?? $row->name,
                 'user_id' => $row->user_id,
+                'count' => $row->count,
                 'created_at' => $row->created_at,
                 'updated_at' => $row->updated_at,
                 'edited_at' => $this->legacyEditedAt($row),
             ];
         });
-        $counts = $rows->pluck('count', 'id');
 
         foreach ($mapped->chunk($chunk) as $batch) {
             DB::table('tags')->insert($batch->values()->all());
-            // 生クエリのためcreatedイベントが発火しない。status行もここで作成する
-            DB::table('tag_statuses')->insert($batch->map(fn (array $tag): array => [
-                'tag_id' => $tag['id'],
-                'count' => $counts[$tag['id']],
-                'created_at' => $tag['created_at'],
-            ])->values()->all());
             $bar->advance($batch->count());
         }
 

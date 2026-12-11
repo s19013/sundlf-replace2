@@ -200,19 +200,19 @@ class ImportLegacyDataCommandTest extends TestCase
             ->run();
     }
 
-    public function test_status行には閲覧数と使用回数が取り込まれること(): void
+    public function test_閲覧数と使用回数が本体に取り込まれること(): void
     {
         $this->seedLegacyData();
 
         $this->runImport();
 
         foreach ([1, 2, 3, 4] as $id) {
-            $this->assertDatabaseHas('article_statuses', ['article_id' => $id, 'count' => $id * 10]);
+            $this->assertDatabaseHas('articles', ['id' => $id, 'count' => $id * 10]);
         }
         foreach ([1, 2] as $id) {
-            $this->assertDatabaseHas('book_mark_statuses', ['book_mark_id' => $id, 'count' => $id * 100]);
+            $this->assertDatabaseHas('book_marks', ['id' => $id, 'count' => $id * 100]);
         }
-        $this->assertDatabaseHas('tag_statuses', ['tag_id' => 1, 'count' => 2]);
+        $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 2]);
     }
 
     public function test_タグの編集日時に旧データの更新日時が設定され削除済みタグは取り込まれないこと(): void
