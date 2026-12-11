@@ -9,7 +9,6 @@ use App\Http\Requests\Memo\SalvageMemoRequest;
 use App\Models\Memo;
 use App\Usecases\Concerns\AssertOwner;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class SalvageMemoUsecase
 {
@@ -32,15 +31,7 @@ class SalvageMemoUsecase
             throw new UnprocessableException('ゴミ箱にないメモは復元できません。');
         }
 
-        DB::transaction(function () use ($memo): void {
-            $locked = Memo::withTrashed()->whereKey($memo->id)->lockForUpdate()->first();
-
-            if ($locked === null || ! $locked->trashed()) {
-                return;
-            }
-
-            $locked->salvage();
-        });
+        $memo->salvage();
 
         return response()->json([
             'messages' => ["{$memo->title} を復元しました。"],
