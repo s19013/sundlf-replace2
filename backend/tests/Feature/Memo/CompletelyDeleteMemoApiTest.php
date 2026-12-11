@@ -48,18 +48,20 @@ class CompletelyDeleteMemoApiTest extends TestCase
         $this->assertDatabaseMissing('article_tags', ['article_id' => $memo->id]);
     }
 
-    public function test_完全削除してもタグのcountは変化しないこと(): void
+    public function test_複数タグ付きメモを完全削除するとすべてのタグのcountがdecreaseすること(): void
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $tag = Tag::factory()->usageCount(0)->create(['user_id' => $user->id]);
-        $memo->tags()->attach($tag->id);
-        // 論理削除の時点でタグのcountは既に減算済みという想定
+        // 論理削除ではcountを減算しないため、ゴミ箱内のメモの分も数えられている
+        $tag1 = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
+        $tag2 = Tag::factory()->usageCount(2)->create(['user_id' => $user->id]);
+        $memo->tags()->attach([$tag1->id, $tag2->id]);
         $memo->delete();
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}/completely");
 
-        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'count' => 1]);
     }
 
     // --- 異常系 ---
