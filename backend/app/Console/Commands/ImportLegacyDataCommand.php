@@ -480,8 +480,8 @@ class ImportLegacyDataCommand extends Command
     }
 
     /**
-     * `tags.count`(使用回数)を、移行したメモの紐付けのうちゴミ箱にないメモの数で計算する。
-     * アプリはメモの紐付け・論理削除・復元でだけ増減するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
+     * `tags.count`(使用回数)を、移行したメモの紐付けの数(ゴミ箱内のメモも含む)で計算する。
+     * アプリはメモの紐付けの増減と完全削除でだけ増減するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
      * 旧データの`count`はブックマークの紐付けも数えており、移行しない紐付けの分も差し引かれていないため使わない。
      */
     private function recalculateTagCounts(): void
@@ -490,9 +490,7 @@ class ImportLegacyDataCommand extends Command
 
         DB::table('tags')->update([
             'count' => DB::raw(
-                '(SELECT COUNT(*) FROM article_tags'
-                .' INNER JOIN articles ON articles.id = article_tags.article_id'
-                .' WHERE article_tags.tag_id = tags.id AND articles.deleted_at IS NULL)'
+                '(SELECT COUNT(*) FROM article_tags WHERE article_tags.tag_id = tags.id)'
             ),
         ]);
     }
