@@ -21,7 +21,6 @@ class CreateTagUsecase
         $this->ensureNotExists($user, $name);
 
         try {
-            // createdイベントでstatus行も作成するため、同じトランザクションにまとめる
             DB::transaction(fn () => $user->tags()->create(['name' => $name]));
         } catch (UniqueConstraintViolationException) {
             throw new DuplicationException($name);

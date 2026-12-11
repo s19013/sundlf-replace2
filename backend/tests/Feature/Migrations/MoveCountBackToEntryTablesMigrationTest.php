@@ -60,16 +60,6 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         }
     }
 
-    /**
-     * 作成時に自動で作られたstatus行を消し、テストごとに必要なstatus行だけを入れられるようにする。
-     */
-    private function deleteAllStatusRows(): void
-    {
-        DB::table('article_statuses')->delete();
-        DB::table('book_mark_statuses')->delete();
-        DB::table('tag_statuses')->delete();
-    }
-
     public function test_upで本体にcountが追加されること(): void
     {
         $this->migrateAll();
@@ -88,7 +78,6 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         $trashedBookMark = BookMark::factory()->create();
         $trashedBookMark->delete();
         $tag = Tag::factory()->create();
-        $this->deleteAllStatusRows();
 
         // 行の取り違えを検出できるよう、行ごとに異なる値を入れる
         DB::table('article_statuses')->insert([
@@ -115,7 +104,6 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         $memo = Memo::factory()->create();
         $bookMark = BookMark::factory()->create();
         $tag = Tag::factory()->create();
-        $this->deleteAllStatusRows();
 
         $this->migrateAll();
 
@@ -136,8 +124,7 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         DB::table('articles')->where('id', $trashedMemo->id)->update(['count' => 5]);
         DB::table('book_marks')->where('id', $bookMark->id)->update(['count' => 7]);
         DB::table('tags')->where('id', $tag->id)->update(['count' => 2]);
-        // 本体と食い違うstatus行や、本体の無いstatus行が残っていても作り直されること
-        $this->deleteAllStatusRows();
+        // 本体と食い違うstatus行が残っていても作り直されること
         DB::table('article_statuses')->insert(['article_id' => $memo->id, 'count' => 99]);
 
         $this->rollbackAll();

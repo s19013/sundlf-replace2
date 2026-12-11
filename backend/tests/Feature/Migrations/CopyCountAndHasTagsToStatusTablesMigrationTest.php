@@ -3,11 +3,8 @@
 namespace Tests\Feature\Migrations;
 
 use App\Models\BookMark;
-use App\Models\BookMarkStatus;
 use App\Models\Memo;
-use App\Models\MemoStatus;
 use App\Models\Tag;
-use App\Models\TagStatus;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -59,16 +56,6 @@ class CopyCountAndHasTagsToStatusTablesMigrationTest extends TestCase
         $migration->{$method}();
     }
 
-    /**
-     * マイグレーション実行前の状態(status行が無く、値は本体にある)を作る。
-     */
-    private function deleteAllStatusRows(): void
-    {
-        DB::table('article_statuses')->delete();
-        DB::table('book_mark_statuses')->delete();
-        DB::table('tag_statuses')->delete();
-    }
-
     public function test_upで本体の値を持つstatus行がゴミ箱内も含めて全行分作成されること(): void
     {
         $memo = Memo::factory()->create();
@@ -78,7 +65,6 @@ class CopyCountAndHasTagsToStatusTablesMigrationTest extends TestCase
         $trashedBookMark = BookMark::factory()->create();
         $trashedBookMark->delete();
         $tag = Tag::factory()->create();
-        $this->deleteAllStatusRows();
 
         // has_tagsとcountの取り違えを検出できるよう、行ごとに異なる値を入れる
         DB::table('articles')->where('id', $memo->id)->update(['count' => 3, 'has_tags' => true]);
@@ -104,7 +90,6 @@ class CopyCountAndHasTagsToStatusTablesMigrationTest extends TestCase
         $memo = Memo::factory()->create(['created_at' => '2020-01-02 03:04:05']);
         $bookMark = BookMark::factory()->create(['created_at' => '2020-01-02 03:04:05']);
         $tag = Tag::factory()->create(['created_at' => '2020-01-02 03:04:05']);
-        $this->deleteAllStatusRows();
 
         $this->runCopyMigration('up');
 
@@ -121,10 +106,12 @@ class CopyCountAndHasTagsToStatusTablesMigrationTest extends TestCase
         $bookMark = BookMark::factory()->create();
         $tag = Tag::factory()->create();
 
-        MemoStatus::whereKey($memo->id)->update(['count' => 3, 'has_tags' => true]);
-        MemoStatus::whereKey($trashedMemo->id)->update(['count' => 5, 'has_tags' => false]);
-        BookMarkStatus::whereKey($bookMark->id)->update(['count' => 7, 'has_tags' => true]);
-        TagStatus::whereKey($tag->id)->update(['count' => 2]);
+        DB::table('article_statuses')->insert([
+            ['article_id' => $memo->id, 'count' => 3, 'has_tags' => true],
+            ['article_id' => $trashedMemo->id, 'count' => 5, 'has_tags' => false],
+        ]);
+        DB::table('book_mark_statuses')->insert(['book_mark_id' => $bookMark->id, 'count' => 7, 'has_tags' => true]);
+        DB::table('tag_statuses')->insert(['tag_id' => $tag->id, 'count' => 2]);
 
         $this->runCopyMigration('down');
 
@@ -145,7 +132,6 @@ class CopyCountAndHasTagsToStatusTablesMigrationTest extends TestCase
         DB::table('articles')->where('id', $memo->id)->update(['count' => 3, 'has_tags' => true]);
         DB::table('book_marks')->where('id', $bookMark->id)->update(['count' => 7, 'has_tags' => true]);
         DB::table('tags')->where('id', $tag->id)->update(['count' => 2]);
-        $this->deleteAllStatusRows();
 
         $this->runCopyMigration('down');
 

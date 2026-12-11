@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Models\Concerns\DetectsStaleData;
 use App\Models\Concerns\HasIncrementableCount;
 use App\Models\Concerns\HasOwner;
-use App\Models\Concerns\HasStatusRow;
 use App\Models\Concerns\TracksEditedAt;
 use App\Models\Concerns\Trashable;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +15,6 @@ abstract class Entry extends Model
     use DetectsStaleData,
         HasIncrementableCount,
         HasOwner,
-        HasStatusRow,
         SoftDeletes,
         TracksEditedAt,
         Trashable;
