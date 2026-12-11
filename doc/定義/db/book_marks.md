@@ -33,6 +33,8 @@
 | `(user_id, deleted_at, edited_at)`           | 通常一覧・ゴミ箱一覧の編集日時順。外部キーにも使う |
 | `(user_id, has_tags, deleted_at, edited_at)` | タグなし検索の絞り込みと編集日時順                 |
 
+インデックスの設計理由と更新への影響は、[`articles.md`](./articles.md)の「インデックス」と同じ。
+
 # 備考
 
 
