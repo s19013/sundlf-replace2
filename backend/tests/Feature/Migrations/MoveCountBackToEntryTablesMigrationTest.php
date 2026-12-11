@@ -24,6 +24,7 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
     private const MIGRATION_FILE_NAMES = [
         '2026_12_11_085859_add_count_to_articles_book_marks_and_tags_tables.php',
         '2026_12_11_085900_copy_count_from_status_tables_to_articles_book_marks_and_tags_tables.php',
+        '2026_12_11_090403_drop_article_statuses_book_mark_statuses_and_tag_statuses_tables.php',
     ];
 
     /**
@@ -60,12 +61,16 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         }
     }
 
-    public function test_upで本体にcountが追加されること(): void
+    public function test_upで本体にcountが追加されstatusテーブルが削除されること(): void
     {
         $this->migrateAll();
 
         foreach (['articles', 'book_marks', 'tags'] as $tableName) {
             $this->assertTrue(Schema::hasColumn($tableName, 'count'), $tableName);
+        }
+
+        foreach (['article_statuses', 'book_mark_statuses', 'tag_statuses'] as $tableName) {
+            $this->assertFalse(Schema::hasTable($tableName), $tableName);
         }
     }
 
@@ -112,7 +117,7 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
     }
 
-    public function test_downで本体のcountからstatus行がゴミ箱内も含めて全行分作り直されること(): void
+    public function test_downでstatusテーブルが作り直され本体のcountからゴミ箱内も含めて全行分のstatus行が作られること(): void
     {
         $this->migrateAll();
         $memo = Memo::factory()->create(['created_at' => '2020-01-02 03:04:05']);
@@ -124,8 +129,6 @@ class MoveCountBackToEntryTablesMigrationTest extends TestCase
         DB::table('articles')->where('id', $trashedMemo->id)->update(['count' => 5]);
         DB::table('book_marks')->where('id', $bookMark->id)->update(['count' => 7]);
         DB::table('tags')->where('id', $tag->id)->update(['count' => 2]);
-        // 本体と食い違うstatus行が残っていても作り直されること
-        DB::table('article_statuses')->insert(['article_id' => $memo->id, 'count' => 99]);
 
         $this->rollbackAll();
 
