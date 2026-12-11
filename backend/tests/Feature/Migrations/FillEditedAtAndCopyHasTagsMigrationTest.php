@@ -24,9 +24,18 @@ class FillEditedAtAndCopyHasTagsMigrationTest extends TestCase
     {
         parent::setUp();
 
-        $migration = require database_path('migrations/2026_11_14_132716_finalize_edited_at_and_has_tags_on_articles_book_marks_and_tags_tables.php');
-        assert($migration instanceof Migration && method_exists($migration, 'down'));
-        $migration->down();
+        // 新しい順に取り消す
+        $laterMigrationFileNames = [
+            '2026_12_11_085900_copy_count_from_status_tables_to_articles_book_marks_and_tags_tables.php',
+            '2026_12_11_085859_add_count_to_articles_book_marks_and_tags_tables.php',
+            '2026_11_14_132716_finalize_edited_at_and_has_tags_on_articles_book_marks_and_tags_tables.php',
+        ];
+
+        foreach ($laterMigrationFileNames as $fileName) {
+            $migration = require database_path("migrations/{$fileName}");
+            assert($migration instanceof Migration && method_exists($migration, 'down'));
+            $migration->down();
+        }
     }
 
     private function runMigration(string $method): void

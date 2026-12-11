@@ -24,6 +24,11 @@ class FinalizeEditedAtAndHasTagsMigrationTest extends TestCase
         parent::setUp();
 
         $this->artisan('migrate:fresh');
+
+        // 後続のマイグレーションを新しい順に取り消し、今回の3段階の直後の構造にしてから検証する
+        foreach (array_reverse(self::LATER_MIGRATION_FILE_NAMES) as $fileName) {
+            $this->runMigration($fileName, 'down');
+        }
     }
 
     /**
@@ -33,6 +38,14 @@ class FinalizeEditedAtAndHasTagsMigrationTest extends TestCase
         '2026_11_04_092911_add_edited_at_and_has_tags_to_articles_book_marks_and_tags_tables.php',
         '2026_11_04_093018_fill_edited_at_and_copy_has_tags_to_articles_book_marks_and_tags_tables.php',
         '2026_11_14_132716_finalize_edited_at_and_has_tags_on_articles_book_marks_and_tags_tables.php',
+    ];
+
+    /**
+     * 今回の3段階より後のマイグレーション(古い順)。
+     */
+    private const LATER_MIGRATION_FILE_NAMES = [
+        '2026_12_11_085859_add_count_to_articles_book_marks_and_tags_tables.php',
+        '2026_12_11_085900_copy_count_from_status_tables_to_articles_book_marks_and_tags_tables.php',
     ];
 
     private function runMigration(string $fileName, string $method): void
@@ -150,6 +163,10 @@ class FinalizeEditedAtAndHasTagsMigrationTest extends TestCase
         $expected = array_map(fn (array $case) => $legacyQuery($case['is_in_trashbox'], $case['is_tag_not_attached']), $cases);
 
         $this->migrateAll();
+        // 現在のアプリの構造で検索するため、後続のマイグレーションも適用する
+        foreach (self::LATER_MIGRATION_FILE_NAMES as $fileName) {
+            $this->runMigration($fileName, 'up');
+        }
 
         $user = User::findOrFail($userId);
         foreach ($cases as $index => $case) {
