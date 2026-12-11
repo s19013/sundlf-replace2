@@ -8,7 +8,7 @@
 | count      | 使用回数     | bigint(20) UNSIGNED | false    | 0            | false        | 紐づくメモの数（下記「count」参照）          |
 | created_at | 作成日時     | timestamp           | true     | NULL         | false        |                                              |
 | updated_at | 行の更新日時 | timestamp           | true     | NULL         | false        | 行を更新するたびに変わる（Laravel 標準）     |
-| edited_at  | 編集日時     | timestamp           | false    |              | false        | ユーザーがタグ名を編集した日時               |
+| edited_at  | 編集日時     | timestamp           | false    |              | true         | ユーザーがタグ名を編集した日時、`(user_id, edited_at)` の複合インデックス |
 
 # リレーション
 
@@ -47,7 +47,7 @@
 - `edited_at` が変わるのは、作成時（`created_at` と同じ時刻）と、タグ名を変更して保存したときだけ。同じ名前で保存しても変わらない。
 - メモへの紐付けの追加・解除、メモのゴミ箱への移動・復元による使用回数の増減では、`updated_at` は変わるが `edited_at` は変わらない。
 - タグ検索の並べ替え（`sort=edited_at`）と API のレスポンスは `edited_at` を使う。`updated_at` は API に出さない。
-- タグの件数は少ない（1,000件の `sort=count` で1.7ms）ため、`edited_at` 用のインデックスは作らない。
+- タグ一覧の既定の並び順（`edited_at` 降順）用に、`(user_id, edited_at)` の複合インデックスがある（`2026_11_14_132716` で作成）。`sort=count` 用のインデックスは、タグの件数が少ない（1,000件で1.7ms）ため作らない。
 
 削除について
 論理削除は行わず、物理削除
