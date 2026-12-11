@@ -7,6 +7,7 @@ use App\Exceptions\UnprocessableException;
 use App\Facades\Authenticated;
 use App\Http\Requests\Memo\CompletelyDeleteMemoRequest;
 use App\Models\Memo;
+use App\Models\Tag;
 use App\Usecases\Concerns\AssertOwner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,13 @@ class CompletelyDeleteMemoUsecase
 
             if ($locked === null || ! $locked->trashed()) {
                 return;
+            }
+
+            // 中間テーブルの紐付けは物理削除で消えるため、先にタグを取得して使用回数を減算する
+            $tagIds = $locked->tags()->pluck('tags.id');
+
+            if ($tagIds->isNotEmpty()) {
+                Tag::whereIn('id', $tagIds)->decrement('count');
             }
 
             // ON DELETE CASCADE を使って中間テーブルのデータも削除される

@@ -35,12 +35,12 @@ class SalvageMemoApiTest extends TestCase
         $this->assertDatabaseHas('articles', ['id' => $memo->id, 'deleted_at' => null]);
     }
 
-    public function test_複数タグ付きメモを復元するとすべてのタグのcountがincreaseすること(): void
+    public function test_複数タグ付きメモを復元してもタグのcountは変化しないこと(): void
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $tag1 = Tag::factory()->usageCount(0)->create(['user_id' => $user->id]);
-        $tag2 = Tag::factory()->usageCount(0)->create(['user_id' => $user->id]);
+        $tag1 = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
+        $tag2 = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
         $memo->tags()->attach([$tag1->id, $tag2->id]);
         $memo->delete();
 

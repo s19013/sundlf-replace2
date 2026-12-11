@@ -43,7 +43,7 @@ class DeleteMemoApiTest extends TestCase
         $this->assertSoftDeleted('articles', ['id' => $memo->id]);
     }
 
-    public function test_複数タグ付きメモを論理削除するとすべてのタグのcountがdecreaseすること(): void
+    public function test_複数タグ付きメモを論理削除してもタグのcountは変化しないこと(): void
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
@@ -53,8 +53,8 @@ class DeleteMemoApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}");
 
-        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'count' => 0]);
-        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'count' => 1]);
+        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'count' => 1]);
     }
 
     public function test_タグなしメモを論理削除できること(): void

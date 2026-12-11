@@ -5,11 +5,9 @@ namespace App\Usecases\Memo;
 use App\Facades\Authenticated;
 use App\Http\Requests\Memo\DeleteMemoRequest;
 use App\Models\Memo;
-use App\Models\Tag;
 use App\Usecases\Concerns\AssertOwner;
 use App\Usecases\Concerns\FindsModelOrFail;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class DeleteMemoUsecase
 {
@@ -25,26 +23,10 @@ class DeleteMemoUsecase
 
         $this->assertOwner($memo, $user->id, 'メモが見つかりませんでした。');
 
-        $title = $memo->title;
-
-        DB::transaction(function () use ($memo): void {
-            $locked = Memo::whereKey($memo->id)->lockForUpdate()->first();
-
-            if ($locked === null || $locked->trashed()) {
-                return;
-            }
-
-            $tagIds = $locked->tags()->pluck('tags.id');
-
-            if ($tagIds->isNotEmpty()) {
-                Tag::whereIn('id', $tagIds)->decrement('count');
-            }
-
-            $locked->delete();
-        });
+        $memo->delete();
 
         return response()->json([
-            'messages' => ["{$title} を削除しました。"],
+            'messages' => ["{$memo->title} を削除しました。"],
         ]);
     }
 }
