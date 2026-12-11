@@ -306,8 +306,8 @@ class SearchMemosApiTest extends TestCase
         $user = User::factory()->create();
         $few = Memo::factory()->create(['user_id' => $user->id]);
         $many = Memo::factory()->create(['user_id' => $user->id]);
-        $few->status()->update(['count' => 1]);
-        $many->status()->update(['count' => 3]);
+        Memo::whereKey($few->id)->update(['count' => 1]);
+        Memo::whereKey($many->id)->update(['count' => 3]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['sort' => 'count']));
 

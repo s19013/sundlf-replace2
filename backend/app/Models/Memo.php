@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int $count
  * @property int $star
  * @property string $title
  * @property string $body
