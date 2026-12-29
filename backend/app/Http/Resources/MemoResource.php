@@ -17,7 +17,7 @@ class MemoResource extends JsonResource
             'id' => (int) $this->id,
             'title' => (string) $this->title,
             'body' => (string) $this->body,
-            'star' => (int) $this->star,
+            'stars' => (int) $this->stars,
             'count' => (int) $this->count,
             'tags' => TagResource::collection($this->whenLoaded('tags')),
             'is_in_trash' => (bool) $this->is_in_trash,

@@ -38,7 +38,7 @@ abstract class Entry extends Model
     protected function casts(): array
     {
         return [
-            'star' => 'integer',
+            'stars' => 'integer',
             'has_tags' => 'boolean',
         ];
     }

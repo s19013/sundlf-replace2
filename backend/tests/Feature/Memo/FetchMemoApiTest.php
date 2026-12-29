@@ -34,6 +34,17 @@ class FetchMemoApiTest extends TestCase
         $response->assertJsonPath('memo.title', '対象メモ');
     }
 
+    public function test_本文がnullのメモはbodyが空文字で返ること(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id, 'body' => null]);
+
+        $response = $this->actingAs($user)->spaGet("/api/memos/{$memo->id}");
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('memo.body', '');
+    }
+
     public function test_メモとタグのレスポンスにedited_atが含まれupdated_atは含まれないこと(): void
     {
         $user = User::factory()->create();

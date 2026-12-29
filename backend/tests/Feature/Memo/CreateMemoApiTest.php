@@ -51,8 +51,20 @@ class CreateMemoApiTest extends TestCase
             'user_id' => $user->id,
             'title' => '新規メモ',
             'body' => '本文',
-            'star' => 3,
+            'stars' => 3,
         ]);
+    }
+
+    public function test_本文を指定せずに作成するとbodyがnullで保存されること(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->spaPost('/api/memos', [
+            'title' => '新規メモ',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('memos', ['id' => $response->json('id'), 'body' => null]);
     }
 
     public function test_タグを指定して作成すると紐付き該当タグのcountがincreaseすること(): void
@@ -130,11 +142,25 @@ class CreateMemoApiTest extends TestCase
 
     // --- 異常系 ---
 
+    public function test_タイトルが未送信か空文字かnullの場合422が返り作成されないこと(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([[], ['title' => ''], ['title' => null]] as $emptyTitle) {
+            $response = $this->actingAs($user)->spaPost('/api/memos', [...$emptyTitle, 'body' => '本文']);
+
+            $response->assertStatus(422);
+            $response->assertJsonValidationErrors(['title']);
+        }
+
+        $this->assertDatabaseCount('memos', 0);
+    }
+
     public function test_tagsに数値以外を含めると422が返ること(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->spaPost('/api/memos', ['tags' => ['abc']]);
+        $response = $this->actingAs($user)->spaPost('/api/memos', ['title' => '新規メモ', 'tags' => ['abc']]);
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('tags.0');

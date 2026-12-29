@@ -20,9 +20,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->unsignedBigInteger('count')->default(0);
-            $table->unsignedTinyInteger('star')->default(0);
+            $table->unsignedTinyInteger('stars')->default(0);
             $table->string('title');
-            $table->longText('body');
+            $table->longText('body')->nullable();
             $table->boolean('has_tags')->default(false);
             $table->softDeletes();
             $table->timestamps();

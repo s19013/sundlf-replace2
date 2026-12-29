@@ -48,7 +48,8 @@ class SearchMemosUsecase
 
             foreach ($parsed['not'] as $word) {
                 foreach ($columns as $column) {
-                    $query->whereRaw("{$column} NOT LIKE ? {$escapeClause}", ["%{$word}%"]);
+                    // bodyはNULLになりうる。NULLのNOT LIKEは真にならず除外されてしまうため、空文字として比較する
+                    $query->whereRaw("COALESCE({$column}, '') NOT LIKE ? {$escapeClause}", ["%{$word}%"]);
                 }
             }
         }
@@ -72,7 +73,7 @@ class SearchMemosUsecase
         }
 
         if ($request->filled('stars')) {
-            $query->where('star', (int) $request->input('stars'));
+            $query->where('stars', (int) $request->input('stars'));
         }
 
         if ($request->filled('created_at_range_start')) {

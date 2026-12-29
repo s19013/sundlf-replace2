@@ -7,9 +7,9 @@
 | 旧システム | 新システム | 備考 |
 | --- | --- | --- |
 | `users` | `users` | password(bcryptハッシュ)はそのままコピー、再ハッシュしない |
-| `articles` | `memos` | `star`カラムは旧データに存在しないため`0`固定で投入。`has_tags`は旧`article_tags`にtag_id非NULLの行が存在するかで判定(後述) |
+| `articles` | `memos` | `stars`カラムは旧データに存在しないため`0`固定で投入。`has_tags`は旧`article_tags`にtag_id非NULLの行が存在するかで判定(後述) |
 | `tags` | `tags` | `user_id`+`name`の重複がある場合、条件に応じてスキップまたは名前をリネームして投入(後述) |
-| `book_marks` | `bookmarks` | `star`カラムは旧データに存在しないため`0`固定で投入。`has_tags`は旧`book_mark_tags`にtag_id非NULLの行が存在するかで判定(後述) |
+| `book_marks` | `bookmarks` | `stars`カラムは旧データに存在しないため`0`固定で投入。`has_tags`は旧`book_mark_tags`にtag_id非NULLの行が存在するかで判定(後述) |
 | `article_tags` | `memo_tags` | `tag_id`がNULLの行は移行しない(`memos.has_tags`へ意味を統合。後述) |
 | `book_mark_tags` | `bookmark_tags` | `tag_id`がNULLの行は移行しない(`bookmarks.has_tags`へ意味を統合。後述) |
 

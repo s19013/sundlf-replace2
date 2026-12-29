@@ -76,6 +76,21 @@ class SearchMemosApiTest extends TestCase
         $response->assertJsonPath('memos.0.title', '甘いフルーツ');
     }
 
+    public function test_本文がnullのメモは本文のマイナスキーワードで除外されないこと(): void
+    {
+        $user = User::factory()->create();
+        $memoWithoutBody = Memo::factory()->create(['user_id' => $user->id, 'title' => 'フルーツ', 'body' => null]);
+        Memo::factory()->create(['user_id' => $user->id, 'title' => 'フルーツ', 'body' => '酸っぱい']);
+
+        foreach (['body' => '-酸っぱい', 'both' => 'フルーツ -酸っぱい'] as $target => $keyword) {
+            $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['keyword' => $keyword, 'target' => $target]));
+
+            $response->assertStatus(200);
+            $response->assertJsonCount(1, 'memos');
+            $response->assertJsonPath('memos.0.id', $memoWithoutBody->id);
+        }
+    }
+
     public function test_targetにbodyを指定すると本文のみ検索されること(): void
     {
         $user = User::factory()->create();
@@ -224,14 +239,14 @@ class SearchMemosApiTest extends TestCase
     public function test_starsで星数を絞り込めること(): void
     {
         $user = User::factory()->create();
-        Memo::factory()->create(['user_id' => $user->id, 'star' => 5]);
-        Memo::factory()->create(['user_id' => $user->id, 'star' => 1]);
+        Memo::factory()->create(['user_id' => $user->id, 'stars' => 5]);
+        Memo::factory()->create(['user_id' => $user->id, 'stars' => 1]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['stars' => 5]));
 
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'memos');
-        $response->assertJsonPath('memos.0.star', 5);
+        $response->assertJsonPath('memos.0.stars', 5);
     }
 
     public function test_is_in_trashboxでゴミ箱のメモのみ絞り込めること(): void

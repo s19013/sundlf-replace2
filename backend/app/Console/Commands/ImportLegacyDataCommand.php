@@ -275,7 +275,7 @@ class ImportLegacyDataCommand extends Command
                         'id' => $row->id,
                         'user_id' => $row->user_id,
                         'count' => $row->count,
-                        'star' => 0, // 旧データに存在しない新規カラムのため固定値
+                        'stars' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'body' => $row->body,
                         'has_tags' => isset($memoIdsWithTags[$row->id]),
@@ -308,7 +308,7 @@ class ImportLegacyDataCommand extends Command
                         'id' => $row->id,
                         'user_id' => $row->user_id,
                         'count' => $row->count,
-                        'star' => 0, // 旧データに存在しない新規カラムのため固定値
+                        'stars' => 0, // 旧データに存在しない新規カラムのため固定値
                         'title' => $row->title,
                         'url' => $row->url,
                         'has_tags' => isset($bookmarkIdsWithTags[$row->id]),

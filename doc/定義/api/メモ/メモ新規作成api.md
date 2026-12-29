@@ -37,7 +37,7 @@ post `/api/memos`
 
 # バリデーション
 
-title:['nullable', 'string']
+title:['required', 'string']
 body:['nullable', 'string']
 stars:['nullable', 'integer', 'min:0', 'max:5']
 tags:['nullable', 'array']
@@ -54,6 +54,13 @@ tags.\*:['integer']
 
 # エラー
 
+## タイトルが空
+
+`title`が未送信・空文字・`null`の場合。フロントは、ユーザーがタイトルを入力しなかった場合、現在の日時をタイトルに入れて送信する(`フロント/画面/メモ/新規作成.md`参照)。
+
+ステータスコード:422
+
 # 備考
 
+- `body`が`null`(未送信・空文字の場合を含む)の場合は、`memos.body`に NULL を保存する。レスポンスのメモモデルでは、NULL の本文は空文字で返す。
 - ログイン者が所有していないタグのidが指定された場合は無視され、紐付かない。

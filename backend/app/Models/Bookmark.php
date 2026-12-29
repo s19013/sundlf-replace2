@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property int $id
  * @property int $user_id
  * @property int $count
- * @property int $star
+ * @property int $stars
  * @property string $title
  * @property string $url
  * @property \Illuminate\Support\Carbon|null $deleted_at
@@ -37,7 +37,7 @@ class Bookmark extends Entry
         'user_id',
         'title',
         'url',
-        'star',
+        'stars',
     ];
 
     /**
@@ -45,7 +45,7 @@ class Bookmark extends Entry
      */
     protected function editableAttributes(): array
     {
-        return ['title', 'url', 'star'];
+        return ['title', 'url', 'stars'];
     }
 
     /**

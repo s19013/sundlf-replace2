@@ -23,7 +23,7 @@ class UpdateMemoRequest extends FormRequest
     {
         return [
             'id' => ['required', 'integer'],
-            'title' => ['nullable', 'string'],
+            'title' => ['sometimes', 'required', 'string'],
             'body' => ['nullable', 'string'],
             'stars' => ['nullable', 'integer', 'min:0', 'max:5'],
             'tags' => ['nullable', 'array'],
