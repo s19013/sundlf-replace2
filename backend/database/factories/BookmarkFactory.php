@@ -19,7 +19,7 @@ class BookmarkFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'star' => fake()->numberBetween(0, 5),
+            'stars' => fake()->numberBetween(0, 5),
             'title' => fake()->sentence(),
             'url' => fake()->url(),
         ];

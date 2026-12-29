@@ -51,7 +51,7 @@ class CreateMemoApiTest extends TestCase
             'user_id' => $user->id,
             'title' => '新規メモ',
             'body' => '本文',
-            'star' => 3,
+            'stars' => 3,
         ]);
     }
 

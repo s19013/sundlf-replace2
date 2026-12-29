@@ -5,7 +5,7 @@
 | id         | ID             | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                                                    |
 | user_id    | ユーザーID     | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）。複合インデックスの先頭（下記「インデックス」参照） |
 | count      | 閲覧数         | bigint(20) UNSIGNED | false    | 0            | false        | 閲覧数                                                                    |
-| star       | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
+| stars      | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
 | title      | タイトル       | varchar(255)        | false    |              | false        |                                                                           |
 | url        | URL            | longtext            | false    |              | false        | ブックマーク先のURL                                                       |
 | has_tags   | タグもちフラグ | bool                | false    | false        | true         | タグを1つ以上紐付けているか                                               |

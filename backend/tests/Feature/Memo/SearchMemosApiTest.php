@@ -224,14 +224,14 @@ class SearchMemosApiTest extends TestCase
     public function test_starsで星数を絞り込めること(): void
     {
         $user = User::factory()->create();
-        Memo::factory()->create(['user_id' => $user->id, 'star' => 5]);
-        Memo::factory()->create(['user_id' => $user->id, 'star' => 1]);
+        Memo::factory()->create(['user_id' => $user->id, 'stars' => 5]);
+        Memo::factory()->create(['user_id' => $user->id, 'stars' => 1]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['stars' => 5]));
 
         $response->assertStatus(200);
         $response->assertJsonCount(1, 'memos');
-        $response->assertJsonPath('memos.0.star', 5);
+        $response->assertJsonPath('memos.0.stars', 5);
     }
 
     public function test_is_in_trashboxでゴミ箱のメモのみ絞り込めること(): void

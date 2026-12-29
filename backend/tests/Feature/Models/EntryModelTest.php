@@ -156,10 +156,10 @@ class EntryModelTest extends TestCase
         return [
             'memo-title' => [Memo::factory()->create(), ['title' => '新しいタイトル']],
             'memo-body' => [Memo::factory()->create(), ['body' => '新しい本文']],
-            'memo-star' => [Memo::factory()->create(['star' => 1]), ['star' => 2]],
+            'memo-stars' => [Memo::factory()->create(['stars' => 1]), ['stars' => 2]],
             'bookmark-title' => [Bookmark::factory()->create(), ['title' => '新しいタイトル']],
             'bookmark-url' => [Bookmark::factory()->create(), ['url' => 'https://example.com/new']],
-            'bookmark-star' => [Bookmark::factory()->create(['star' => 1]), ['star' => 2]],
+            'bookmark-stars' => [Bookmark::factory()->create(['stars' => 1]), ['stars' => 2]],
         ];
     }
 

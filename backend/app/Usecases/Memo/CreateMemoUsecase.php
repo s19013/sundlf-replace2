@@ -20,7 +20,7 @@ class CreateMemoUsecase
             $memo = $user->memos()->create([
                 'title' => $request->input('title') ?? '',
                 'body' => $request->input('body') ?? '',
-                'star' => $request->input('stars') ?? 0,
+                'stars' => $request->input('stars') ?? 0,
             ]);
 
             $this->syncTags($memo, $user, $request->input('tags'));

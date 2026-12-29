@@ -5,7 +5,7 @@
 | id         | ID             | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                                                    |
 | user_id    | ユーザーID     | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）。複合インデックスの先頭（下記「インデックス」参照） |
 | count      | 閲覧数         | bigint(20) UNSIGNED | false    | 0            | false        | 閲覧数増加APIで加算される（`メモ閲覧数増加api.md`参照、下記「count」参照） |
-| star       | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
+| stars      | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
 | title      | タイトル       | varchar(255)        | false    |              | false        |                                                                           |
 | body       | 本文           | longtext            | false    |              | false        | md方式で記述される想定（`メモ/概要.md`参照）                              |
 | has_tags   | タグもちフラグ | bool                | false    | false        | true         | タグを1つ以上紐付けているか。タグなし検索で使う（下記「has_tags」参照）   |
@@ -41,7 +41,7 @@
 
 メモは頻繁に更新されるが、上記のインデックスによる更新への影響は小さいと見込んでいる（書き込み性能は未計測。InnoDB の仕組みからの判断）。
 
-- セカンダリインデックスが書き換わるのは、インデックスに含まれる列（`user_id` / `has_tags` / `deleted_at` / `edited_at`）が変わるときと、行の作成・完全削除のときだけ。`title` / `body` / `star` / `count` / `updated_at` の更新では書き換わらない。
+- セカンダリインデックスが書き換わるのは、インデックスに含まれる列（`user_id` / `has_tags` / `deleted_at` / `edited_at`）が変わるときと、行の作成・完全削除のときだけ。`title` / `body` / `stars` / `count` / `updated_at` の更新では書き換わらない。
 
 | 操作                                       | 書き換わるインデックス                         |
 | ------------------------------------------ | ---------------------------------------------- |

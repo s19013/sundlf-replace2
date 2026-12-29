@@ -49,7 +49,7 @@ class UpdateMemoUsecase
             $locked->fill(array_filter([
                 'title' => $request->input('title'),
                 'body' => $request->input('body'),
-                'star' => $request->input('stars'),
+                'stars' => $request->input('stars'),
             ], fn (mixed $value): bool => $value !== null));
 
             $isTagsChanged = $request->has('tags') && $this->syncTags($locked, $user, $request->input('tags'));

@@ -56,7 +56,7 @@ user_id と 引数userId が同じなら true
 
 ## editableAttributes
 
-編集とみなす属性。タイトル(`title`)・URL(`url`)・星(`star`)。これらが変わった保存で `edited_at` を更新する。
+編集とみなす属性。タイトル(`title`)・URL(`url`)・星(`stars`)。これらが変わった保存で `edited_at` を更新する。
 編集対象の属性を追加した場合は、この一覧も更新すること。
 
 `edited_at` の設定は `TracksEditedAt` トレイト(`backend/app/Models/Concerns/TracksEditedAt.php`)が行う。
