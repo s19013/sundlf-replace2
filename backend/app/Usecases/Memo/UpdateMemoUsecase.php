@@ -46,14 +46,17 @@ class UpdateMemoUsecase
                 );
             }
 
-            $locked->fill(array_filter([
-                'title' => $request->input('title'),
-                'stars' => $request->input('stars'),
-            ], fn (mixed $value): bool => $value !== null));
+            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、タイトルと本文を空に戻せるようにする
+            if ($request->has('title')) {
+                $locked->title = $request->input('title') ?? '';
+            }
 
-            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、本文を空に戻せるようにする
             if ($request->has('body')) {
                 $locked->body = $request->input('body');
+            }
+
+            if ($request->filled('stars')) {
+                $locked->stars = $request->integer('stars');
             }
 
             $isTagsChanged = $request->has('tags') && $this->syncTags($locked, $user, $request->input('tags'));

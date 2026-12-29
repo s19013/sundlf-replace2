@@ -59,6 +59,38 @@ class UpdateMemoApiTest extends TestCase
         }
     }
 
+    public function test_タイトルに空文字かnullを送るとタイトルが空文字になりedited_atが更新されること(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['', null] as $emptyTitle) {
+            $memo = Memo::factory()->create(['user_id' => $user->id, 'title' => '題名', 'body' => '本文', 'edited_at' => '2026-01-01 00:00:00']);
+
+            $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+                'title' => $emptyTitle,
+                'fetched_at' => now()->toIso8601String(),
+            ]);
+
+            $response->assertStatus(200);
+            $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '', 'body' => '本文']);
+            $this->assertTrue($memo->fresh()?->edited_at->gt('2026-01-01 00:00:00'));
+        }
+    }
+
+    public function test_タイトルを送らなければタイトルは変わらないこと(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id, 'title' => '題名']);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'body' => '新しい本文',
+            'fetched_at' => now()->toIso8601String(),
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '題名', 'body' => '新しい本文']);
+    }
+
     public function test_本文を送らなければ本文は変わらないこと(): void
     {
         $user = User::factory()->create();
