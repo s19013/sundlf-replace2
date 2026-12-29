@@ -48,9 +48,13 @@ class UpdateMemoUsecase
 
             $locked->fill(array_filter([
                 'title' => $request->input('title'),
-                'body' => $request->input('body'),
                 'stars' => $request->input('stars'),
             ], fn (mixed $value): bool => $value !== null));
+
+            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、本文を空に戻せるようにする
+            if ($request->has('body')) {
+                $locked->body = $request->input('body');
+            }
 
             $isTagsChanged = $request->has('tags') && $this->syncTags($locked, $user, $request->input('tags'));
 

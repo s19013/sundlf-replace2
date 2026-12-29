@@ -41,6 +41,38 @@ class UpdateMemoApiTest extends TestCase
         $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
+    public function test_本文に空文字かnullを送ると本文が空になりedited_atが更新されること(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['', null] as $emptyBody) {
+            $memo = Memo::factory()->create(['user_id' => $user->id, 'title' => '題名', 'body' => '本文', 'edited_at' => '2026-01-01 00:00:00']);
+
+            $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+                'body' => $emptyBody,
+                'fetched_at' => now()->toIso8601String(),
+            ]);
+
+            $response->assertStatus(200);
+            $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '題名', 'body' => null]);
+            $this->assertTrue($memo->fresh()?->edited_at->gt('2026-01-01 00:00:00'));
+        }
+    }
+
+    public function test_本文を送らなければ本文は変わらないこと(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id, 'body' => '本文']);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => '新しい題名',
+            'fetched_at' => now()->toIso8601String(),
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新しい題名', 'body' => '本文']);
+    }
+
     public function test_タグを付け替えると新しいタグはincrease外れたタグはdecreaseすること(): void
     {
         $user = User::factory()->create();
