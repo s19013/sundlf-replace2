@@ -49,10 +49,10 @@ class ImportLegacyDataCommand extends Command
         'users',
     ];
 
-    /** dry-run用。legacy側の中間テーブル => [親テーブルへの外部キー, 親テーブル, 親の表示名] */
+    /** legacy側の中間テーブル => [親テーブルへの外部キー, 親テーブル, 親の表示名, 移行先の中間テーブル, 移行先の外部キー] */
     private const TAGGING_TABLES = [
-        'article_tags' => ['article_id', 'articles', 'メモ'],
-        'book_mark_tags' => ['book_mark_id', 'book_marks', 'ブックマーク'],
+        'article_tags' => ['article_id', 'articles', 'メモ', 'memo_tags', 'memo_id'],
+        'book_mark_tags' => ['book_mark_id', 'book_marks', 'ブックマーク', 'bookmark_tags', 'bookmark_id'],
     ];
 
     public function handle(): int
@@ -84,8 +84,7 @@ class ImportLegacyDataCommand extends Command
                 $this->importMemos($legacy, $chunk);
                 $this->importTags($legacy, $chunk);
                 $this->importBookmarks($legacy, $chunk);
-                $this->importMemoTags($legacy, $chunk);
-                $this->importBookmarkTags($legacy, $chunk);
+                $this->importTaggings($legacy, $chunk);
                 $this->recalculateTagCounts();
             });
         } catch (Throwable $e) {
@@ -423,64 +422,37 @@ class ImportLegacyDataCommand extends Command
         $this->newLine();
     }
 
-    private function importMemoTags(ConnectionInterface $legacy, int $chunk): void
+    private function importTaggings(ConnectionInterface $legacy, int $chunk): void
     {
-        $this->info('article_tags を memo_tags へ移行しています...');
+        foreach (self::TAGGING_TABLES as $table => [$foreignKeyColumn, $parentTable, , $targetTable, $targetForeignKeyColumn]) {
+            $this->info("{$table} を {$targetTable} へ移行しています...");
 
-        $bar = $this->output->createProgressBar(
-            $this->migratableTaggingQuery($legacy, 'article_tags', 'article_id', 'articles')->count()
-        );
+            $bar = $this->output->createProgressBar(
+                $this->migratableTaggingQuery($legacy, $table, $foreignKeyColumn, $parentTable)->count()
+            );
 
-        // tag_idがNULLの行・論理削除済みタグを参照する行・所有者が異なる行は移行しない(migratableTaggingQuery参照)。
-        // article_id/tag_idの複合ユニークキーのみで単一の主キーがないためchunkByIdが使えず、
-        // orderByによるオフセット方式で読み込む(legacyは読み取り専用でこの間に行が変化しないため安全)
-        $this->migratableTaggingQuery($legacy, 'article_tags', 'article_id', 'articles')
-            ->select('article_id', 'tag_id', 'created_at', 'updated_at')
-            ->orderBy('article_id')
-            ->orderBy('tag_id')
-            ->chunk($chunk, function (Collection $rows) use ($bar): void {
-                DB::table('memo_tags')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'memo_id' => $row->article_id,
-                        'tag_id' => $row->tag_id,
-                        'created_at' => $row->created_at,
-                        'updated_at' => $row->updated_at,
-                    ];
-                })->all());
-                $bar->advance($rows->count());
-            });
+            // tag_idがNULLの行・論理削除済みタグを参照する行・所有者が異なる行は移行しない(migratableTaggingQuery参照)。
+            // 親の外部キーとtag_idの複合ユニークキーのみで単一の主キーがないためchunkByIdが使えず、
+            // orderByによるオフセット方式で読み込む(legacyは読み取り専用でこの間に行が変化しないため安全)
+            $this->migratableTaggingQuery($legacy, $table, $foreignKeyColumn, $parentTable)
+                ->select($foreignKeyColumn, 'tag_id', 'created_at', 'updated_at')
+                ->orderBy($foreignKeyColumn)
+                ->orderBy('tag_id')
+                ->chunk($chunk, function (Collection $rows) use ($bar, $foreignKeyColumn, $targetTable, $targetForeignKeyColumn): void {
+                    DB::table($targetTable)->insert($rows->map(function (stdClass $row) use ($foreignKeyColumn, $targetForeignKeyColumn): array {
+                        return [
+                            $targetForeignKeyColumn => $row->{$foreignKeyColumn},
+                            'tag_id' => $row->tag_id,
+                            'created_at' => $row->created_at,
+                            'updated_at' => $row->updated_at,
+                        ];
+                    })->all());
+                    $bar->advance($rows->count());
+                });
 
-        $bar->finish();
-        $this->newLine();
-    }
-
-    private function importBookmarkTags(ConnectionInterface $legacy, int $chunk): void
-    {
-        $this->info('book_mark_tags を bookmark_tags へ移行しています...');
-
-        $bar = $this->output->createProgressBar(
-            $this->migratableTaggingQuery($legacy, 'book_mark_tags', 'book_mark_id', 'book_marks')->count()
-        );
-
-        // 移行しない行と読み込み方式はimportMemoTagsと同様
-        $this->migratableTaggingQuery($legacy, 'book_mark_tags', 'book_mark_id', 'book_marks')
-            ->select('book_mark_id', 'tag_id', 'created_at', 'updated_at')
-            ->orderBy('book_mark_id')
-            ->orderBy('tag_id')
-            ->chunk($chunk, function (Collection $rows) use ($bar): void {
-                DB::table('bookmark_tags')->insert($rows->map(function (stdClass $row): array {
-                    return [
-                        'bookmark_id' => $row->book_mark_id,
-                        'tag_id' => $row->tag_id,
-                        'created_at' => $row->created_at,
-                        'updated_at' => $row->updated_at,
-                    ];
-                })->all());
-                $bar->advance($rows->count());
-            });
-
-        $bar->finish();
-        $this->newLine();
+            $bar->finish();
+            $this->newLine();
+        }
     }
 
     /**
