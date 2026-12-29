@@ -49,7 +49,7 @@ patch `/api/memos/{id}`
 # バリデーション
 
 id:['required', 'integer']
-title:['nullable', 'string']
+title:['sometimes', 'required', 'string']
 body:['nullable', 'string']
 stars:['nullable', 'integer', 'min:0', 'max:5']
 tags:['nullable', 'array']
@@ -70,6 +70,12 @@ fetched_at:['required', 'date']
 - レスポンス返却
 
 # エラー
+
+## タイトルが空
+
+`title`に空文字または`null`が送信された場合(未送信の場合はエラーにならない)。フロントは、ユーザーがタイトルを入力しなかった場合、現在の日時をタイトルに入れて送信する(`フロント/画面/メモ/編集.md`参照)。
+
+ステータスコード:422
 
 ## メモが取得できなかった
 
@@ -113,7 +119,8 @@ fetched_at:['required', 'date']
 
 # 備考
 
-- `title`・`body`はキーが送信された場合のみ更新する。空文字または`null`が送信された場合は空にする(`memos.title`には空文字、`memos.body`には NULL を保存する)。未送信の場合は変更しない。
+- `title`・`body`はキーが送信された場合のみ更新する。未送信の場合は変更しない。
+- `title`は空にできない(422)。`body`は空文字または`null`が送信された場合、空にする(`memos.body`に NULL を保存する)。
 - `stars`は`null`(未送信・空文字の場合を含む)の場合は更新されない。
 - `tags`キーが送信された場合のみタグを同期する。未送信の場合はタグを変更しない。空配列`[]`が送信された場合は全てのタグが外される。
 - ログイン者が所有していないタグのidが指定された場合は無視される。

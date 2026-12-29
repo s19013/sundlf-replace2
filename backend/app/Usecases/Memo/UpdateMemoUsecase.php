@@ -46,11 +46,11 @@ class UpdateMemoUsecase
                 );
             }
 
-            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、タイトルと本文を空に戻せるようにする
             if ($request->has('title')) {
-                $locked->title = $request->input('title') ?? '';
+                $locked->title = $request->input('title');
             }
 
+            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、本文を空に戻せるようにする
             if ($request->has('body')) {
                 $locked->body = $request->input('body');
             }

@@ -142,13 +142,28 @@ class CreateMemoApiTest extends TestCase
 
     // --- 異常系 ---
 
+    public function test_タイトルが未送信か空文字かnullの場合422が返り作成されないこと(): void
+    {
+        $user = User::factory()->create();
+
+        foreach ([[], ['title' => ''], ['title' => null]] as $emptyTitle) {
+            $response = $this->actingAs($user)->spaPost('/api/memos', [...$emptyTitle, 'body' => '本文']);
+
+            $response->assertStatus(422);
+            $response->assertJsonValidationErrors(['title']);
+        }
+
+        $this->assertDatabaseCount('memos', 0);
+    }
+
     public function test_tagsに数値以外を含めると422が返ること(): void
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->spaPost('/api/memos', ['tags' => ['abc']]);
+        $response = $this->actingAs($user)->spaPost('/api/memos', ['title' => '新規メモ', 'tags' => ['abc']]);
 
         $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['tags.0']);
         $response->assertJsonValidationErrors('tags.0');
     }
 
