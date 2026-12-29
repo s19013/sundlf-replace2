@@ -94,6 +94,27 @@ class CreateTagApiTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_濁点や半濁点だけが違う名前は別のタグとして登録できること(): void
+    {
+        $user = User::factory()->create();
+        Tag::factory()->create(['user_id' => $user->id, 'name' => 'バス']);
+
+        $this->actingAs($user)->spaPost('/api/tags', ['name' => 'パス'])->assertStatus(200);
+        $this->actingAs($user)->spaPost('/api/tags', ['name' => 'ハス'])->assertStatus(200);
+    }
+
+    public function test_大文字小文字だけが違う名前は登録済みとして409が返ること(): void
+    {
+        if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $this->markTestSkipped('MariaDBの照合順序による判定のため、SQLiteでは確認できない。');
+        }
+
+        $user = User::factory()->create();
+        Tag::factory()->create(['user_id' => $user->id, 'name' => 'PHP']);
+
+        $this->actingAs($user)->spaPost('/api/tags', ['name' => 'php'])->assertStatus(409);
+    }
+
     public function test_nameが未指定の場合422が返ること(): void
     {
         $user = User::factory()->create();

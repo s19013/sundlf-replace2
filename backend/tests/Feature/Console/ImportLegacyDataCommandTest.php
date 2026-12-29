@@ -224,12 +224,12 @@ class ImportLegacyDataCommandTest extends TestCase
         }
     }
 
-    public function test_タグの使用回数は旧データの値を使わずゴミ箱内も含むメモの紐付け数から計算されること(): void
+    public function test_タグの使用回数は旧データの値を使わずゴミ箱内も含むメモとブックマークの紐付け数から計算されること(): void
     {
         $this->seedLegacyData();
         $legacy = DB::connection('legacy');
-        // 旧データのcount(2)は、メモ1とブックマーク1の紐付けを数えている
-        // ゴミ箱内のメモ5にもタグ1を付け、紐付けの無いタグ3には実態と合わないcountを入れる
+        // タグ1はメモ1とブックマーク1に付いている(旧データのcountは2)
+        // ゴミ箱内のメモ5にもタグ1を付けて旧データのcountとずらし、紐付けの無いタグ3には実態と合わないcountを入れる
         $legacy->table('articles')->insert([
             'id' => 5, 'user_id' => 1, 'count' => 0, 'title' => 'メモ5', 'body' => '本文5',
             'deleted_at' => '2020-02-10 00:00:00', 'created_at' => '2020-02-01 00:00:00', 'updated_at' => '2020-02-05 12:00:00',
@@ -242,7 +242,7 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->runImport();
 
         $this->assertDatabaseHas('memo_tags', ['memo_id' => 5, 'tag_id' => 1]);
-        $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 2]);
+        $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 3]);
         $this->assertDatabaseHas('tags', ['id' => 3, 'count' => 0]);
     }
 
@@ -283,5 +283,25 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->assertDatabaseHas('bookmarks', ['id' => 4, 'edited_at' => $now]);
         $this->assertDatabaseHas('tags', ['id' => 3, 'edited_at' => '2020-04-03 00:00:00']);
         $this->assertDatabaseHas('tags', ['id' => 4, 'edited_at' => $now]);
+    }
+
+    public function test_同じユーザーの有効なタグの名前が重複する場合は2件目以降がリネームされること(): void
+    {
+        $this->seedLegacyData();
+        $legacy = DB::connection('legacy');
+        $legacy->table('users')->insert(['id' => 2, 'name' => '別ユーザー', 'email' => 'other@example.com', 'password' => 'hashed']);
+        $legacy->table('tags')->insert([
+            ['id' => 3, 'name' => '有効なタグ', 'user_id' => 1, 'count' => 0, 'deleted_at' => null],
+            ['id' => 4, 'name' => '削除済みタグ', 'user_id' => 1, 'count' => 0, 'deleted_at' => null],
+            ['id' => 5, 'name' => '有効なタグ', 'user_id' => 2, 'count' => 0, 'deleted_at' => null],
+        ]);
+
+        $this->runImport();
+
+        $this->assertDatabaseHas('tags', ['id' => 1, 'name' => '有効なタグ']);
+        $this->assertDatabaseHas('tags', ['id' => 3, 'name' => '有効なタグ(旧タグID:3)']);
+        // 論理削除済みのタグ・別ユーザーのタグとは重複扱いにしない
+        $this->assertDatabaseHas('tags', ['id' => 4, 'name' => '削除済みタグ']);
+        $this->assertDatabaseHas('tags', ['id' => 5, 'name' => '有効なタグ']);
     }
 }

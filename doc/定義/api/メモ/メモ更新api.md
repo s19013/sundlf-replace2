@@ -42,14 +42,17 @@ patch `/api/memos/{id}`
 
 ```json
 {
-  "messages": ["更新しました。"]
+  "messages": ["更新しました。"],
+  "memo": "メモモデル"
 }
 ```
+
+`memo`は更新後のメモ(タグを含む)。フロントは`memo.edited_at`を次の更新の`fetched_at`として使う。使わないと、続けて保存したときに自分の保存と競合して409になる。
 
 # バリデーション
 
 id:['required', 'integer']
-title:['sometimes', 'required', 'string']
+title:['sometimes', 'required', 'string', 'max:255']
 body:['nullable', 'string']
 stars:['nullable', 'integer', 'min:0', 'max:5']
 tags:['nullable', 'array']

@@ -56,14 +56,21 @@ class SearchToolKitTest extends TestCase
     {
         $result = SearchToolKit::parseSearchQuery('A_B 50%OFF');
 
-        $this->assertSame(['and' => ['A\_B', '50\%OFF'], 'not' => []], $result);
+        $this->assertSame(['and' => ['A!_B', '50!%OFF'], 'not' => []], $result);
     }
 
-    public function test_backslash_is_escaped_before_percent_and_underscore(): void
+    public function test_escape_character_is_escaped_before_percent_and_underscore(): void
     {
-        // バックスラッシュを先にエスケープしないと、_ や % のエスケープと衝突してLIKE検索の意味が変わってしまう
-        $result = SearchToolKit::parseSearchQuery('back\\slash_x');
+        // エスケープ文字の ! を先にエスケープしないと、_ や % のエスケープと衝突してLIKE検索の意味が変わってしまう
+        $result = SearchToolKit::parseSearchQuery('wow!_x');
 
-        $this->assertSame(['and' => ['back\\\\slash\_x'], 'not' => []], $result);
+        $this->assertSame(['and' => ['wow!!!_x'], 'not' => []], $result);
+    }
+
+    public function test_backslash_is_not_escaped(): void
+    {
+        $result = SearchToolKit::parseSearchQuery('back\\slash');
+
+        $this->assertSame(['and' => ['back\\slash'], 'not' => []], $result);
     }
 }

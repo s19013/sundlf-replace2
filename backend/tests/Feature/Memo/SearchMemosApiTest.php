@@ -355,6 +355,50 @@ class SearchMemosApiTest extends TestCase
         $this->assertSame([$older->id], $response->json('memos.*.id'));
     }
 
+    public function test_ut_c以外のオフセット付き日時は_ut_cに変換して絞り込まれること(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['created_at', 'edited_at'] as $column) {
+            Memo::query()->forceDelete();
+            Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-01 14:59:59']);
+            $first = Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-01 15:00:00']);
+            $last = Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-02 15:00:00']);
+            Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-02 15:00:01']);
+
+            $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query([
+                "{$column}_range_start" => '2026-01-02T00:00:00+09:00',
+                "{$column}_range_end" => '2026-01-03T00:00:00+09:00',
+            ]));
+
+            $response->assertStatus(200);
+            $this->assertEqualsCanonicalizing([$first->id, $last->id], $response->json('memos.*.id'));
+        }
+    }
+
+    public function test_日付だけの終了日はその日の終わりまで含むこと(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (['created_at', 'edited_at'] as $column) {
+            Memo::query()->forceDelete();
+            Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-02 23:59:59']);
+            $first = Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-03 00:00:00']);
+            $last = Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-03 23:59:59']);
+            Memo::factory()->create(['user_id' => $user->id, $column => '2026-01-04 00:00:00']);
+
+            foreach (['2026/01/03', '2026-01-03'] as $date) {
+                $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query([
+                    "{$column}_range_start" => $date,
+                    "{$column}_range_end" => $date,
+                ]));
+
+                $response->assertStatus(200);
+                $this->assertEqualsCanonicalizing([$first->id, $last->id], $response->json('memos.*.id'));
+            }
+        }
+    }
+
     public function test_レスポンスにedited_atが含まれupdated_atは含まれないこと(): void
     {
         $user = User::factory()->create();

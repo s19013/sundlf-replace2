@@ -5,6 +5,13 @@ namespace App\Tools;
 class SearchToolKit
 {
     /**
+     * parseSearchQueryでエスケープした検索語をLIKEに渡すときの、ESCAPE句。
+     *
+     * `\` は文字列リテラルでの扱いがDBによって異なる(MySQL/MariaDBだけ `\\` と書く必要がある)ため、どのDBでも同じ書き方になる `!` を使う。
+     */
+    public const LIKE_ESCAPE_CLAUSE = "ESCAPE '!'";
+
+    /**
      * @return array{and: array<string>, not: array<string>}
      */
     public static function parseSearchQuery(string $keyword): array
@@ -18,25 +25,8 @@ class SearchToolKit
     /**sqlでlike検索する前にするエスケープ処理 */
     private static function sqlEscape(string $keyword): string
     {
-        // エスケープ文字自体（\）を先にエスケープ
-        $escaped = preg_replace(
-            '/\\\\/',
-            '\\\\\\\\',
-            $keyword) ?? $keyword;
-
-        // %をエスケープ
-        $escaped = preg_replace(
-            '/%/',
-            '\%',
-            $escaped) ?? $escaped;
-
-        // _をエスケープ
-        $escaped = preg_replace(
-            '/_/',
-            '\_',
-            $escaped) ?? $escaped;
-
-        return $escaped;
+        // エスケープ文字自体（!）を先にエスケープ
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
     }
 
     /**

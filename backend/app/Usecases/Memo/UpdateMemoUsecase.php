@@ -29,7 +29,7 @@ class UpdateMemoUsecase
 
         $this->assertOwner($memo, $user->id, 'メモが見つかりませんでした。');
 
-        DB::transaction(function () use ($request, $memo, $user): void {
+        $updated = DB::transaction(function () use ($request, $memo, $user): Memo {
             /** @var Memo|null $locked */
             $locked = Memo::whereKey($memo->id)->lockForUpdate()->first();
 
@@ -61,10 +61,14 @@ class UpdateMemoUsecase
             }
 
             $locked->save();
+
+            return $locked->load('tags');
         });
 
         return response()->json([
             'messages' => ['更新しました。'],
+            // 続けて更新するとき、フロントが新しいedited_atをfetched_atとして送れるようにする
+            'memo' => new MemoResource($updated),
         ]);
     }
 }

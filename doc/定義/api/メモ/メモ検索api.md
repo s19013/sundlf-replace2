@@ -30,11 +30,20 @@ get /api/memos/search
 | partial_match_tags     | array  | no   | null       | 紐付けする部分一致タグのid         |
 | exclusion_match_tags   | array  | no   | null       | 紐付けする除外タグのid             |
 | stars                  | int    | no   | null       | メモにつけた星の数                 |
-| created_at_range_start | string | no   | null       | "/" 区切りで渡される               |
-| created_at_range_end   | string | no   | null       | "/" 区切りで渡される               |
-| edited_at_range_start  | string | no   | null       | "/" 区切りで渡される               |
-| edited_at_range_end    | string | no   | null       | "/" 区切りで渡される               |
+| created_at_range_start | string | no   | null       | 下記「期間の形式」参照             |
+| created_at_range_end   | string | no   | null       | 下記「期間の形式」参照             |
+| edited_at_range_start  | string | no   | null       | 下記「期間の形式」参照             |
+| edited_at_range_end    | string | no   | null       | 下記「期間の形式」参照             |
 | is_in_trashbox         | bool   | no   | null       | trueなら論理削除のデータのみを対象 |
+
+## 期間の形式
+
+`*_range_start`・`*_range_end`は両端を含む。
+
+- 時刻付き: ISO8601形式(例: `2026-01-02T15:00:00Z`、`2026-01-03T00:00:00+09:00`)。オフセットがあればUTCに変換して比較する。
+- 日付だけ: `2026/01/03`または`2026-01-03`。UTCの日付として扱い、終了日はその日の終わりまで含む。
+
+ユーザーのタイムゾーンの1日で絞り込む場合、フロントはその日の始まりと終わりをUTCに変換し、時刻付きで送る。
 
 # レスポンス
 

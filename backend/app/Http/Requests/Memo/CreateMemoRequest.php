@@ -17,7 +17,7 @@ class CreateMemoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string'],
+            'title' => ['required', 'string', 'max:255'],
             'body' => ['nullable', 'string'],
             'stars' => ['nullable', 'integer', 'min:0', 'max:5'],
             'tags' => ['nullable', 'array'],

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -327,6 +328,7 @@ class ImportLegacyDataCommand extends Command
 
     /**
      * 新スキーマの unique(['user_id', 'name']) に抵触する重複(同一 user_id + name の組)を検出する。
+     * 「PHP」と「php」のように、移行先の照合順序で同じ名前とみなされる組も重複として扱う。
      * id は article_tags/book_mark_tags から参照されているため変更しない。
      *
      * 論理削除済み(deleted_atが非NULL)の行は移植対象外のため、ここでは有効な行のみを対象に判定する。
@@ -336,34 +338,34 @@ class ImportLegacyDataCommand extends Command
      */
     private function detectDuplicateTags(ConnectionInterface $legacy): Collection
     {
-        $rows = $legacy->table('tags')
+        // 旧DBの既定の照合順序は濁点を区別しないため、移行先のtags.nameの照合順序で比較する。SQLite(テスト)には同じ照合順序が無いため指定しない
+        $collation = $legacy instanceof MySqlConnection
+            ? collect(Schema::getColumns('tags'))->firstWhere('name', 'name')['collation'] ?? null
+            : null;
+        $collate = $collation === null ? '' : " COLLATE {$collation}";
+
+        return $legacy->table('tags')
             ->select('id', 'name', 'user_id')
             ->whereNull('deleted_at')
+            ->whereExists(function (Builder $query) use ($collate): void {
+                $query->selectRaw('1')
+                    ->from('tags', 'earlier')
+                    ->whereColumn('earlier.user_id', 'tags.user_id')
+                    ->whereColumn('earlier.id', '<', 'tags.id')
+                    ->whereNull('earlier.deleted_at')
+                    ->whereRaw("earlier.name = tags.name{$collate}");
+            })
             ->orderBy('id')
-            ->get();
-
-        $seen = [];
-        $duplicates = collect();
-
-        /** @var stdClass $row */
-        foreach ($rows as $row) {
-            $key = $row->user_id.':'.$row->name;
-
-            if (isset($seen[$key])) {
-                $duplicates->push([
+            ->get()
+            ->map(function (stdClass $row): array {
+                /** @var stdClass&object{id: int|string, user_id: int|string, name: string} $row */
+                return [
                     'id' => $row->id,
                     'user_id' => $row->user_id,
                     'name' => $row->name,
                     'renamed_name' => sprintf('%s(旧タグID:%s)', $row->name, $row->id),
-                ]);
-
-                continue;
-            }
-
-            $seen[$key] = true;
-        }
-
-        return $duplicates;
+                ];
+            });
     }
 
     private function importTags(ConnectionInterface $legacy, int $chunk): void
@@ -391,7 +393,7 @@ class ImportLegacyDataCommand extends Command
         // **論理削除済み(`deleted_at`が非NULL)の場合**: `tags` へ移行しない。
         // **論理削除済みタグを参照する`article_tags`/`book_mark_tags`行の場合**: 中間テーブルへ移行しない。
         // **有効なタグ同士で重複する場合**: 後続行の名前を `"{元の名前}(旧タグID:{id})"` にリネームして移行する。
-        // `count`は旧データの値(ブックマークの紐付けも数えている)を使わず、紐付けの移行後にrecalculateTagCountsで計算する。
+        // `count`は旧データの値(移行しない紐付けの分も含む)を使わず、紐付けの移行後にrecalculateTagCountsで計算する。
         $rows = $legacy->table('tags')
             ->select('id', 'name', 'user_id', 'created_at', 'updated_at')
             ->whereNull('deleted_at')
@@ -456,9 +458,9 @@ class ImportLegacyDataCommand extends Command
     }
 
     /**
-     * `tags.count`(使用回数)を、移行したメモの紐付けの数(ゴミ箱内のメモも含む)で計算する。
-     * アプリはメモの紐付けの増減と完全削除でだけ増減するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
-     * 旧データの`count`はブックマークの紐付けも数えており、移行しない紐付けの分も差し引かれていないため使わない。
+     * `tags.count`(使用回数)を、移行したメモとブックマークの紐付けの数(ゴミ箱内も含む)で計算する。
+     * アプリはメモ・ブックマークのどちらの完全削除でも減算するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
+     * 旧データの`count`は、移行しない紐付けの分が差し引かれていないため使わない。
      */
     private function recalculateTagCounts(): void
     {
@@ -467,6 +469,7 @@ class ImportLegacyDataCommand extends Command
         DB::table('tags')->update([
             'count' => DB::raw(
                 '(SELECT COUNT(*) FROM memo_tags WHERE memo_tags.tag_id = tags.id)'
+                .' + (SELECT COUNT(*) FROM bookmark_tags WHERE bookmark_tags.tag_id = tags.id)'
             ),
         ]);
     }
