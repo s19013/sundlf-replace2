@@ -21,7 +21,8 @@ trait CompletelyDeletesEntry
     private function completelyDelete(Builder $query): bool
     {
         return DB::transaction(function () use ($query): bool {
-            $locked = $query->lockForUpdate()->first();
+            // 削除に必要なのは主キーだけなので、本文などの大きなカラムは読み込まない
+            $locked = $query->lockForUpdate()->first(['id']);
 
             if ($locked === null) {
                 return false;

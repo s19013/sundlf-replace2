@@ -5,7 +5,6 @@ namespace App\Usecases\Trash;
 use App\Models\Bookmark;
 use App\Models\Memo;
 use App\Usecases\Concerns\CompletelyDeletesEntry;
-use Illuminate\Support\Collection;
 use Throwable;
 
 /**
@@ -44,22 +43,17 @@ class PurgeExpiredTrashUsecase
         $failed = 0;
 
         // 本文などの大きなカラムを読み込まないよう、idだけを取得する
-        $entryClass::query()->expiredInTrash()->select('id')->chunkById(
-            self::CHUNK_SIZE,
-            function (Collection $entries) use ($entryClass, &$deleted, &$failed): void {
-                foreach ($entries as $entry) {
-                    try {
-                        // id取得後に復元されたり、ゴミ箱に入れ直されたりしたものを消さないよう、ロック時にも期限を確認する
-                        if ($this->completelyDelete($entryClass::query()->expiredInTrash()->whereKey($entry->id))) {
-                            $deleted++;
-                        }
-                    } catch (Throwable $e) {
-                        report($e);
-                        $failed++;
-                    }
+        foreach ($entryClass::query()->expiredInTrash()->select('id')->lazyById(self::CHUNK_SIZE) as $entry) {
+            try {
+                // id取得後に復元されたり、ゴミ箱に入れ直されたりしたものを消さないよう、ロック時にも期限を確認する
+                if ($this->completelyDelete($entryClass::query()->expiredInTrash()->whereKey($entry->id))) {
+                    $deleted++;
                 }
-            },
-        );
+            } catch (Throwable $e) {
+                report($e);
+                $failed++;
+            }
+        }
 
         return [$deleted, $failed];
     }

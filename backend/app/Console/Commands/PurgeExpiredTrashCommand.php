@@ -10,7 +10,7 @@ class PurgeExpiredTrashCommand extends Command
 {
     protected $signature = 'trash:purge';
 
-    protected $description = 'ゴミ箱に入れてから30日以上経ったメモ・ブックマークを完全削除する';
+    protected $description = 'ゴミ箱での保存期限を過ぎたメモ・ブックマークを完全削除する';
 
     public function handle(PurgeExpiredTrashUsecase $purgeExpiredTrash): int
     {
