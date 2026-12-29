@@ -46,14 +46,8 @@ class UpdateMemoUsecase
                 );
             }
 
-            if ($request->has('title')) {
-                $locked->title = $request->input('title');
-            }
-
-            // 空文字はミドルウェアでnullに変換されるため、値ではなくキーの有無で判定し、本文を空に戻せるようにする
-            if ($request->has('body')) {
-                $locked->body = $request->input('body');
-            }
+            // 送信されたキーだけを更新する。空文字はミドルウェアでnullに変換されるが、nullのキーも残るため本文を空に戻せる
+            $locked->fill($request->only(['title', 'body']));
 
             if ($request->filled('stars')) {
                 $locked->stars = $request->integer('stars');
