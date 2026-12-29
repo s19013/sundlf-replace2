@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Tag;
 
-use App\Models\BookMark;
+use App\Models\Bookmark;
 use App\Models\Memo;
 use App\Models\Tag;
 use App\Models\User;
@@ -49,14 +49,14 @@ class DeleteTagApiTest extends TestCase
         $user = User::factory()->create();
         $tag = Tag::factory()->create(['user_id' => $user->id]);
         $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $bookMark = BookMark::factory()->create(['user_id' => $user->id]);
+        $bookmark = Bookmark::factory()->create(['user_id' => $user->id]);
         $memo->tags()->attach($tag->id);
-        $bookMark->tags()->attach($tag->id);
+        $bookmark->tags()->attach($tag->id);
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
         $this->assertDatabaseMissing('memo_tags', ['tag_id' => $tag->id]);
-        $this->assertDatabaseMissing('book_mark_tags', ['tag_id' => $tag->id]);
+        $this->assertDatabaseMissing('bookmark_tags', ['tag_id' => $tag->id]);
     }
 
     public function test_唯一のタグを削除するとメモとブックマークのhas_tagsがfalseになること(): void
@@ -64,14 +64,14 @@ class DeleteTagApiTest extends TestCase
         $user = User::factory()->create();
         $tag = Tag::factory()->create(['user_id' => $user->id]);
         $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $bookMark = BookMark::factory()->create(['user_id' => $user->id]);
+        $bookmark = Bookmark::factory()->create(['user_id' => $user->id]);
         $memo->tags()->attach($tag->id);
-        $bookMark->tags()->attach($tag->id);
+        $bookmark->tags()->attach($tag->id);
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
         $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
-        $this->assertDatabaseHas('book_marks', ['id' => $bookMark->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('bookmarks', ['id' => $bookmark->id, 'has_tags' => false]);
     }
 
     public function test_他のタグが残っているメモのhas_tagsはtrueのままであること(): void
@@ -104,13 +104,13 @@ class DeleteTagApiTest extends TestCase
     {
         $user = User::factory()->create();
         $tag = Tag::factory()->create(['user_id' => $user->id]);
-        $bookMark = BookMark::factory()->create(['user_id' => $user->id]);
-        $bookMark->tags()->attach($tag->id);
-        $bookMark->delete();
+        $bookmark = Bookmark::factory()->create(['user_id' => $user->id]);
+        $bookmark->tags()->attach($tag->id);
+        $bookmark->delete();
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
-        $this->assertDatabaseHas('book_marks', ['id' => $bookMark->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('bookmarks', ['id' => $bookmark->id, 'has_tags' => false]);
     }
 
     public function test_タグを削除するとメモのupdated_atは更新されedited_atは変わらないこと(): void

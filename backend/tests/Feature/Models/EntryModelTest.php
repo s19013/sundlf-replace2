@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Models;
 
-use App\Models\BookMark;
+use App\Models\Bookmark;
 use App\Models\Memo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,9 +14,9 @@ class EntryModelTest extends TestCase
     public function test_is_owner_returns_true_only_for_matching_user_id(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $this->assertTrue($model->isOwner((string) $model->user_id));
             $this->assertFalse($model->isOwner((string) ($model->user_id + 1)));
         }
@@ -25,9 +25,9 @@ class EntryModelTest extends TestCase
     public function test_count_increase_increments_count_without_touching_edited_at(): void
     {
         $memo = Memo::factory()->create(['edited_at' => now()->subMinutes(5)]);
-        $bookMark = BookMark::factory()->create(['edited_at' => now()->subMinutes(5)]);
+        $bookmark = Bookmark::factory()->create(['edited_at' => now()->subMinutes(5)]);
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $originalEditedAt = $model->edited_at;
 
             $model->countIncrease();
@@ -41,9 +41,9 @@ class EntryModelTest extends TestCase
     public function test_has_been_edited_since_retrieval_detects_staleness(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $editedAt = $model->edited_at;
             $fetchedAfterLastEdit = $editedAt->copy()->addMinute()->toIso8601String();
             $this->assertFalse($model->hasBeenEditedSinceRetrieval($fetchedAfterLastEdit));
@@ -56,9 +56,9 @@ class EntryModelTest extends TestCase
     public function test_has_been_edited_since_retrieval_ignores_updated_at(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $editedAt = $model->edited_at;
             // 取得後に、編集以外の理由で行だけが更新された状態
             $model->updated_at = $editedAt->copy()->addMinutes(5);
@@ -70,9 +70,9 @@ class EntryModelTest extends TestCase
     public function test_has_been_edited_since_retrieval_returns_true_for_invalid_format(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $this->assertTrue($model->hasBeenEditedSinceRetrieval('not-a-valid-date'));
         }
     }
@@ -80,9 +80,9 @@ class EntryModelTest extends TestCase
     public function test_is_deadline_approaching(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $this->assertFalse($model->is_deadline_approaching);
 
             $thresholdDays = $model::DAYS_UNTIL_PERMANENT_DELETE - $model::DEADLINE_WARNING_DAYS;
@@ -110,9 +110,9 @@ class EntryModelTest extends TestCase
     public function test_is_in_trash(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $this->assertFalse($model->is_in_trash);
 
             $model->delete();
@@ -128,9 +128,9 @@ class EntryModelTest extends TestCase
     public function test_salvage_restores_from_trash(): void
     {
         $memo = Memo::factory()->create();
-        $bookMark = BookMark::factory()->create();
+        $bookmark = Bookmark::factory()->create();
 
-        foreach ([$memo, $bookMark] as $model) {
+        foreach ([$memo, $bookmark] as $model) {
             $model->delete();
             $this->assertTrue($model->trashed());
 
@@ -149,7 +149,7 @@ class EntryModelTest extends TestCase
     /**
      * 編集対象の属性ごとに、変更後の値を返す。
      *
-     * @return array<string, array{0: Memo|BookMark, 1: array<string, int|string>}>
+     * @return array<string, array{0: Memo|Bookmark, 1: array<string, int|string>}>
      */
     private function createEntriesWithEditedValues(): array
     {
@@ -157,20 +157,20 @@ class EntryModelTest extends TestCase
             'memo-title' => [Memo::factory()->create(), ['title' => '新しいタイトル']],
             'memo-body' => [Memo::factory()->create(), ['body' => '新しい本文']],
             'memo-star' => [Memo::factory()->create(['star' => 1]), ['star' => 2]],
-            'bookmark-title' => [BookMark::factory()->create(), ['title' => '新しいタイトル']],
-            'bookmark-url' => [BookMark::factory()->create(), ['url' => 'https://example.com/new']],
-            'bookmark-star' => [BookMark::factory()->create(['star' => 1]), ['star' => 2]],
+            'bookmark-title' => [Bookmark::factory()->create(), ['title' => '新しいタイトル']],
+            'bookmark-url' => [Bookmark::factory()->create(), ['url' => 'https://example.com/new']],
+            'bookmark-star' => [Bookmark::factory()->create(['star' => 1]), ['star' => 2]],
         ];
     }
 
-    private function fetchEditedAt(Memo|BookMark $model): ?string
+    private function fetchEditedAt(Memo|Bookmark $model): ?string
     {
         return $model->fresh()?->edited_at->toIso8601String();
     }
 
     public function test_作成時はedited_atがcreated_atと同じ時刻になること(): void
     {
-        foreach ([Memo::factory()->create(), BookMark::factory()->create()] as $model) {
+        foreach ([Memo::factory()->create(), Bookmark::factory()->create()] as $model) {
             $fresh = $model->fresh();
 
             $this->assertNotNull($fresh?->edited_at);
@@ -194,7 +194,7 @@ class EntryModelTest extends TestCase
 
     public function test_変更なしで保存してもedited_atとupdated_atは変わらないこと(): void
     {
-        foreach ([Memo::factory()->create(), BookMark::factory()->create()] as $model) {
+        foreach ([Memo::factory()->create(), Bookmark::factory()->create()] as $model) {
             $beforeEditedAt = $this->fetchEditedAt($model);
             $beforeUpdatedAt = $model->updated_at?->toIso8601String();
 
@@ -209,7 +209,7 @@ class EntryModelTest extends TestCase
 
     public function test_ゴミ箱への移動と復元ではedited_atは変わらないこと(): void
     {
-        foreach ([Memo::factory()->create(), BookMark::factory()->create()] as $model) {
+        foreach ([Memo::factory()->create(), Bookmark::factory()->create()] as $model) {
             $beforeEditedAt = $this->fetchEditedAt($model);
 
             $this->travel(1)->minutes();
@@ -226,7 +226,7 @@ class EntryModelTest extends TestCase
 
     public function test_mark_as_editedだけでedited_atが更新されること(): void
     {
-        foreach ([Memo::factory()->create(), BookMark::factory()->create()] as $model) {
+        foreach ([Memo::factory()->create(), Bookmark::factory()->create()] as $model) {
             $beforeEditedAt = $this->fetchEditedAt($model);
 
             $this->travel(1)->minutes();

@@ -20,8 +20,8 @@ use Illuminate\Notifications\Notifiable;
  * @property \Illuminate\Support\Carbon|null $logined_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Memo> $memos
  * @property-read int|null $memos_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\BookMark> $bookMarks
- * @property-read int|null $book_marks_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Bookmark> $bookmarks
+ * @property-read int|null $bookmarks_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Tag> $tags
@@ -93,10 +93,10 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasMany<BookMark, $this>
+     * @return HasMany<Bookmark, $this>
      */
-    public function bookMarks(): HasMany
+    public function bookmarks(): HasMany
     {
-        return $this->hasMany(BookMark::class);
+        return $this->hasMany(Bookmark::class);
     }
 }

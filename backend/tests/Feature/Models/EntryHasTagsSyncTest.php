@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Models;
 
-use App\Models\BookMark;
+use App\Models\Bookmark;
 use App\Models\Entry;
 use App\Models\Memo;
 use App\Models\Tag;
@@ -14,11 +14,11 @@ class EntryHasTagsSyncTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * @return array<int, Memo|BookMark>
+     * @return array<int, Memo|Bookmark>
      */
     private function createEntries(): array
     {
-        return [Memo::factory()->create(), BookMark::factory()->create()];
+        return [Memo::factory()->create(), Bookmark::factory()->create()];
     }
 
     private function fetchHasTags(Entry $entry): bool

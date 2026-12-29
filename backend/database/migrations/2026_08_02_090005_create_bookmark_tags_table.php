@@ -11,12 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('book_mark_tags', function (Blueprint $table) {
-            $table->foreignId('book_mark_id')->constrained()->cascadeOnDelete();
+        Schema::create('bookmark_tags', function (Blueprint $table) {
+            $table->foreignId('bookmark_id')->constrained()->cascadeOnDelete();
             $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
 
-            $table->unique(['book_mark_id', 'tag_id']);
+            $table->unique(['bookmark_id', 'tag_id']);
         });
     }
 
@@ -25,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('book_mark_tags');
+        Schema::dropIfExists('bookmark_tags');
     }
 };
