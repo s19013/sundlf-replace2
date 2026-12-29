@@ -9,6 +9,7 @@ use App\Http\Resources\PaginationResource;
 use App\Http\Resources\TagResource;
 use App\Tools\SearchToolKit;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class SearchTagsUsecase
 {
@@ -20,13 +21,14 @@ class SearchTagsUsecase
 
         if ($request->filled('keywords')) {
             $parsed = SearchToolKit::parseSearchQuery($request->string('keywords')->toString());
+            $escapeClause = SearchToolKit::likeEscapeClause(DB::connection()->getDriverName());
 
             foreach ($parsed['and'] as $word) {
-                $query->whereRaw("name LIKE ? ESCAPE '\\'", ["%{$word}%"]);
+                $query->whereRaw("name LIKE ? {$escapeClause}", ["%{$word}%"]);
             }
 
             foreach ($parsed['not'] as $word) {
-                $query->whereRaw("name NOT LIKE ? ESCAPE '\\'", ["%{$word}%"]);
+                $query->whereRaw("name NOT LIKE ? {$escapeClause}", ["%{$word}%"]);
             }
         }
 

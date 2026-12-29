@@ -32,11 +32,7 @@ class SearchMemosUsecase
             };
 
             $parsed = SearchToolKit::parseSearchQuery($request->string('keyword')->toString());
-
-            // MySQL/MariaDBの文字列リテラルは `\` をエスケープ文字として解釈するため、
-            // ESCAPE句に渡すバックスラッシュ自体を `\\` にエスケープする必要がある。
-            $driverName = DB::connection()->getDriverName();
-            $escapeClause = in_array($driverName, ['mysql', 'mariadb'], true) ? "ESCAPE '\\\\'" : "ESCAPE '\\'";
+            $escapeClause = SearchToolKit::likeEscapeClause(DB::connection()->getDriverName());
 
             foreach ($parsed['and'] as $word) {
                 $query->where(function ($andQuery) use ($columns, $word, $escapeClause): void {

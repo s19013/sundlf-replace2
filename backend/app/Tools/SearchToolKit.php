@@ -15,6 +15,17 @@ class SearchToolKit
         return self::classifyTerms($terms);
     }
 
+    /**
+     * parseSearchQueryでエスケープした検索語をLIKEに渡すときの、ESCAPE句を返す。
+     *
+     * MySQL/MariaDBの文字列リテラルは `\` をエスケープ文字として解釈するため、
+     * ESCAPE句に渡すバックスラッシュ自体を `\\` にエスケープする必要がある。
+     */
+    public static function likeEscapeClause(string $driverName): string
+    {
+        return in_array($driverName, ['mysql', 'mariadb'], true) ? "ESCAPE '\\\\'" : "ESCAPE '\\'";
+    }
+
     /**sqlでlike検索する前にするエスケープ処理 */
     private static function sqlEscape(string $keyword): string
     {

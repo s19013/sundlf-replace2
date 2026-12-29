@@ -66,4 +66,11 @@ class SearchToolKitTest extends TestCase
 
         $this->assertSame(['and' => ['back\\\\slash\_x'], 'not' => []], $result);
     }
+
+    public function test_like_escape_clause_escapes_backslash_only_for_mysql_and_mariadb(): void
+    {
+        $this->assertSame("ESCAPE '\\\\'", SearchToolKit::likeEscapeClause('mysql'));
+        $this->assertSame("ESCAPE '\\\\'", SearchToolKit::likeEscapeClause('mariadb'));
+        $this->assertSame("ESCAPE '\\'", SearchToolKit::likeEscapeClause('sqlite'));
+    }
 }
