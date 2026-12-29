@@ -17,10 +17,16 @@ class RecordLastUsedAtTest extends TestCase
     {
         $this->travelTo(Carbon::parse($utcDateTime, 'UTC'));
 
-        $this->actingAs($user->refresh())
-            ->withHeader('Referer', 'http://localhost')
-            ->getJson('/api/spa/user')
-            ->assertStatus(200);
+        $this->actingAs($user->refresh());
+
+        $this->spaGet('/api/spa/user')->assertStatus(200);
+    }
+
+    /** @return TestResponse<\Illuminate\Http\Response> */
+    private function spaGet(string $url): TestResponse
+    {
+        return $this->withHeader('Referer', 'http://localhost')
+            ->getJson($url);
     }
 
     /**
@@ -121,9 +127,7 @@ class RecordLastUsedAtTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->withHeader('Referer', 'http://localhost')
-            ->getJson('/api/spa/user')
-            ->assertStatus(401);
+        $this->spaGet('/api/spa/user')->assertStatus(401);
 
         $this->assertLastUsedAt($user, null);
     }
