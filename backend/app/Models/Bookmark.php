@@ -19,13 +19,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $has_tags
  * @property-read bool $is_deadline_approaching
  * @property-read bool $is_in_trash
- * @property-read \App\Models\BookMarkTag|null $pivot
+ * @property-read \App\Models\BookmarkTag|null $pivot
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Tag> $tags
  * @property-read int|null $tags_count
  */
-class BookMark extends Entry
+class Bookmark extends Entry
 {
-    /** @use HasFactory<\Database\Factories\BookMarkFactory> */
+    /** @use HasFactory<\Database\Factories\BookmarkFactory> */
     use HasFactory;
 
     /**
@@ -49,12 +49,12 @@ class BookMark extends Entry
     }
 
     /**
-     * @return BelongsToMany<Tag, $this, BookMarkTag>
+     * @return BelongsToMany<Tag, $this, BookmarkTag>
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'book_mark_tags', 'book_mark_id', 'tag_id')
-            ->using(BookMarkTag::class)
+        return $this->belongsToMany(Tag::class, 'bookmark_tags')
+            ->using(BookmarkTag::class)
             ->withTimestamps();
     }
 }

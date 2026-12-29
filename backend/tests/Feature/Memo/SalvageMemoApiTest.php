@@ -32,7 +32,7 @@ class SalvageMemoApiTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson(['messages' => ['復元対象 を復元しました。']]);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'deleted_at' => null]);
     }
 
     public function test_複数タグ付きメモを復元してもタグのcountは変化しないこと(): void
@@ -59,7 +59,7 @@ class SalvageMemoApiTest extends TestCase
         $response = $this->actingAs($user)->spaPost("/api/memos/{$memo->id}/salvage");
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'deleted_at' => null]);
     }
 
     // --- 異常系 ---

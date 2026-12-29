@@ -33,14 +33,14 @@ class DeleteMemoApiTest extends TestCase
         $response->assertJson(['messages' => ['削除対象メモ を削除しました。']]);
     }
 
-    public function test_削除するとarticlesテーブルが論理削除されること(): void
+    public function test_削除するとmemosテーブルが論理削除されること(): void
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}");
 
-        $this->assertSoftDeleted('articles', ['id' => $memo->id]);
+        $this->assertSoftDeleted('memos', ['id' => $memo->id]);
     }
 
     public function test_複数タグ付きメモを論理削除してもタグのcountは変化しないこと(): void
@@ -65,7 +65,7 @@ class DeleteMemoApiTest extends TestCase
         $response = $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}");
 
         $response->assertStatus(200);
-        $this->assertSoftDeleted('articles', ['id' => $memo->id]);
+        $this->assertSoftDeleted('memos', ['id' => $memo->id]);
     }
 
     // --- 異常系 ---
@@ -101,7 +101,7 @@ class DeleteMemoApiTest extends TestCase
 
         $response->assertStatus(404);
         $response->assertJson(['messages' => ['メモが見つかりませんでした。']]);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'deleted_at' => null]);
     }
 
     public function test_未認証の場合401が返ること(): void

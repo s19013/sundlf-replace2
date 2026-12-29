@@ -125,8 +125,8 @@ is_in_trashbox:['nullable', 'boolean']
 # 備考
 
 - 並び順は`sort`で指定した項目の降順。値が同じメモ同士は`id`の降順で決まる(ページ間で重複・欠落しないようにするため)。
-- `sort=edited_at`(既定)と`edited_at_range_*`は、ユーザーが内容を編集した日時(`articles.edited_at`)を使う。行の更新日時(`updated_at`)は、タグ削除による`has_tags`の変化などでも変わるため使わない(`articles.md`参照)。
+- `sort=edited_at`(既定)と`edited_at_range_*`は、ユーザーが内容を編集した日時(`memos.edited_at`)を使う。行の更新日時(`updated_at`)は、タグ削除による`has_tags`の変化などでも変わるため使わない(`memos.md`参照)。
 - ゴミ箱への移動・復元でも`edited_at`は変わらないため、ゴミ箱一覧も編集した順に並ぶ。
-- `is_tag_not_attached`は本体の`articles.has_tags`で判定する(`(user_id, has_tags, deleted_at, edited_at)`のインデックスを使う)。
+- `is_tag_not_attached`は本体の`memos.has_tags`で判定する(`(user_id, has_tags, deleted_at, edited_at)`のインデックスを使う)。
 - `sort=random`はリクエストごとにシャッフルされるため、ページを切り替えると同じメモが再び現れたり、抜けたりすることがある。ページ間の整合性は保証しない。
 - フロントは`pagination.current_page`と`pagination.last_page`から、ページネーション(先頭・前へ・直接リンク・プルダウン・次へ・末尾)を組み立てる。

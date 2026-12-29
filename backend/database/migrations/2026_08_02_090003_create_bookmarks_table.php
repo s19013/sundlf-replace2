@@ -16,13 +16,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::create('bookmarks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->unsignedBigInteger('count')->default(0);
             $table->unsignedTinyInteger('star')->default(0);
             $table->string('title');
-            $table->longText('body');
+            $table->longText('url');
             $table->boolean('has_tags')->default(false);
             $table->softDeletes();
             $table->timestamps();
@@ -38,6 +38,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('articles');
+        Schema::dropIfExists('bookmarks');
     }
 };

@@ -4,7 +4,7 @@ namespace App\Usecases\Tag;
 
 use App\Facades\Authenticated;
 use App\Http\Requests\Tag\DeleteTagRequest;
-use App\Models\BookMark;
+use App\Models\Bookmark;
 use App\Models\Memo;
 use App\Models\Tag;
 use App\Usecases\Concerns\AssertOwner;
@@ -32,7 +32,7 @@ class DeleteTagUsecase
             // このタグ以外に紐付きが無いエントリー(ゴミ箱内も含む)が対象。UPDATEで対象行がロックされるため、同時に走るメモ更新とは直列化される。
             // ユーザーの編集ではないため、updated_atだけが更新され、edited_atは変わらない。
             // 全ユーザーの行を走査・ロックしないよう、タグの所有者とhas_tagsで絞り込み、(user_id, has_tags, …)のインデックスを使わせる。
-            foreach ([Memo::class, BookMark::class] as $entryClass) {
+            foreach ([Memo::class, Bookmark::class] as $entryClass) {
                 $entryClass::withTrashed()
                     ->where('user_id', $tag->user_id)
                     ->where('has_tags', true)

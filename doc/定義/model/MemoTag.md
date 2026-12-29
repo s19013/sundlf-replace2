@@ -1,6 +1,6 @@
 # テーブル 属性
 
-[article_tags](../db/article_tags.md)
+[memo_tags](../db/memo_tags.md)
 
 # 追加属性
 
@@ -20,7 +20,7 @@
 
 ## has_tags の同期
 
-`SyncsEntryHasTags` トレイト(`backend/app/Models/Concerns/SyncsEntryHasTags.php`)で、紐付けの増減に合わせて親のメモの `articles.has_tags` を同期する。
+`SyncsEntryHasTags` トレイト(`backend/app/Models/Concerns/SyncsEntryHasTags.php`)で、紐付けの増減に合わせて親のメモの `memos.has_tags` を同期する。
 
 - `created`(attach / sync / toggle での追加): 親の `has_tags` が false なら true にする
 - `deleted`(detach / sync / toggle での解除): 親にタグが残っていなければ false にする

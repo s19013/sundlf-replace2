@@ -41,7 +41,7 @@ class UpdateMemoUsecase
                 $locked->load('tags');
 
                 throw new StaleDataException(
-                    ['保存できませんでした。', '他の画面で記事が更新されています。', '競合状態を修正してください'],
+                    ['保存できませんでした。', '他の画面でメモが更新されています。', '競合状態を修正してください'],
                     ['saved' => new MemoResource($locked)]
                 );
             }

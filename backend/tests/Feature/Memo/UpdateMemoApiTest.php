@@ -38,7 +38,7 @@ class UpdateMemoApiTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson(['messages' => ['更新しました。']]);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'title' => '新タイトル']);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
     public function test_タグを付け替えると新しいタグはincrease外れたタグはdecreaseすること(): void
@@ -58,8 +58,8 @@ class UpdateMemoApiTest extends TestCase
         $response->assertStatus(200);
         $this->assertDatabaseHas('tags', ['id' => $oldTag->id, 'count' => 0]);
         $this->assertDatabaseHas('tags', ['id' => $newTag->id, 'count' => 1]);
-        $this->assertDatabaseHas('article_tags', ['article_id' => $memo->id, 'tag_id' => $newTag->id]);
-        $this->assertDatabaseMissing('article_tags', ['article_id' => $memo->id, 'tag_id' => $oldTag->id]);
+        $this->assertDatabaseHas('memo_tags', ['memo_id' => $memo->id, 'tag_id' => $newTag->id]);
+        $this->assertDatabaseMissing('memo_tags', ['memo_id' => $memo->id, 'tag_id' => $oldTag->id]);
     }
 
     public function test_タグを付け替えて使用回数が増減してもタグのedited_atは更新されないこと(): void
@@ -102,7 +102,7 @@ class UpdateMemoApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
     }
 
     public function test_タグ無しのメモにタグを付けるとhas_tagsがtrueになること(): void
@@ -117,7 +117,7 @@ class UpdateMemoApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'has_tags' => true]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => true]);
     }
 
     public function test_タグだけを付け替えるとedited_atが更新されること(): void
@@ -171,7 +171,7 @@ class UpdateMemoApiTest extends TestCase
         }
         $fetchedAt = $editedAt->copy()->addMinute()->toIso8601String();
         // 取得後に、編集以外の理由で行だけが更新された状態にする
-        DB::table('articles')->where('id', $memo->id)->update(['updated_at' => $editedAt->copy()->addMinutes(5)]);
+        DB::table('memos')->where('id', $memo->id)->update(['updated_at' => $editedAt->copy()->addMinutes(5)]);
 
         $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
             'title' => '新タイトル',
@@ -179,7 +179,7 @@ class UpdateMemoApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'title' => '新タイトル']);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
     // --- 異常系 ---
@@ -232,12 +232,12 @@ class UpdateMemoApiTest extends TestCase
         $response->assertJson([
             'messages' => [
                 '保存できませんでした。',
-                '他の画面で記事が更新されています。',
+                '他の画面でメモが更新されています。',
                 '競合状態を修正してください',
             ],
         ]);
         $response->assertJsonStructure(['saved']);
-        $this->assertDatabaseMissing('articles', ['id' => $memo->id, 'title' => '新タイトル']);
+        $this->assertDatabaseMissing('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
     public function test_未認証の場合401が返ること(): void

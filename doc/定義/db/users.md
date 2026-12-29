@@ -16,7 +16,7 @@
 
 ## id
 
-`articles.user_id`、`tags.user_id`、`book_marks.user_id` から参照される（1ユーザーは複数のメモ・タグ・ブックマークを持つ）。
+`memos.user_id`、`tags.user_id`、`bookmarks.user_id` から参照される（1ユーザーは複数のメモ・タグ・ブックマークを持つ）。
 
 # 制約
 

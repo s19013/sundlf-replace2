@@ -1,12 +1,12 @@
 # テーブル 属性
 
-[book_mark.md](../db/book_marks.md)
+[bookmarks.md](../db/bookmarks.md)
 
 count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
 
 has_tags(タグもちフラグ)は本体で持つ。既定値は false、boolean にキャストする。中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
 
-edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [book_marks.md](../db/book_marks.md) を参照。
+edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [bookmarks.md](../db/bookmarks.md) を参照。
 
 # 追加属性
 
@@ -75,7 +75,7 @@ deleted_at を nullにする
 
 ## tags
 
-中間テーブル(book_mark_tags) 経由でタグを取得
+中間テーブル(bookmark_tags) 経由でタグを取得
 
 # 備考
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Models;
 
-use App\Models\BookMark;
+use App\Models\Bookmark;
 use App\Models\Memo;
 use App\Models\Tag;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -14,7 +14,7 @@ class DefaultsCountToZeroTest extends TestCase
 
     public function test_作成直後のモデルのcountが0になること(): void
     {
-        foreach ([Memo::factory()->create(), BookMark::factory()->create(), Tag::factory()->create()] as $model) {
+        foreach ([Memo::factory()->create(), Bookmark::factory()->create(), Tag::factory()->create()] as $model) {
             $this->assertSame(0, $model->count);
             $this->assertFalse($model->isDirty('count'));
         }
@@ -36,6 +36,6 @@ class DefaultsCountToZeroTest extends TestCase
 
         $memo->update(['title' => '変更後のタイトル']);
 
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'count' => 5]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'count' => 5]);
     }
 }

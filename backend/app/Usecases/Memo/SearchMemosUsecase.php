@@ -17,7 +17,7 @@ class SearchMemosUsecase
     {
         $user = Authenticated::user();
 
-        $query = $user->articles();
+        $query = $user->memos();
 
         if ($request->boolean('is_in_trashbox')) {
             $query->onlyTrashed();
