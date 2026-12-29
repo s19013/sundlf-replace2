@@ -9,6 +9,7 @@ use App\Http\Requests\Memo\SalvageMemoRequest;
 use App\Models\Memo;
 use App\Usecases\Concerns\AssertOwner;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 
 class SalvageMemoUsecase
 {
@@ -27,14 +28,26 @@ class SalvageMemoUsecase
 
         $this->assertOwner($memo, $user->id, 'メモが見つかりませんでした。');
 
-        if (! $memo->trashed()) {
-            throw new UnprocessableException('ゴミ箱にないメモは復元できません。');
-        }
+        // 取得後に、別タブやtrash:purgeで完全削除・復元されている場合があるため、行ロックを取って確認し直す
+        $salvaged = DB::transaction(function () use ($memo): Memo {
+            /** @var Memo|null $locked */
+            $locked = Memo::withTrashed()->whereKey($memo->id)->lockForUpdate()->first();
 
-        $memo->salvage();
+            if ($locked === null) {
+                throw new NotFoundException('メモが見つかりませんでした。');
+            }
+
+            if (! $locked->trashed()) {
+                throw new UnprocessableException('ゴミ箱にないメモは復元できません。');
+            }
+
+            $locked->salvage();
+
+            return $locked;
+        });
 
         return response()->json([
-            'messages' => ["{$memo->title} を復元しました。"],
+            'messages' => ["{$salvaged->title} を復元しました。"],
         ]);
     }
 }

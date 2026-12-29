@@ -6,6 +6,7 @@ use App\Models\Memo;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -78,6 +79,37 @@ class SalvageMemoApiTest extends TestCase
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->spaPost("/api/memos/{$memo->id}/salvage");
+
+        $response->assertStatus(422);
+        $response->assertJson(['messages' => ['ゴミ箱にないメモは復元できません。']]);
+    }
+
+    public function test_取得後に別の処理で完全削除された場合404が返ること(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id]);
+        $memo->delete();
+        // メモを取得した直後に、trash:purgeなどが物理削除した状況を作る
+        Memo::retrieved(function (Memo $retrieved): void {
+            DB::table('memos')->where('id', $retrieved->id)->delete();
+        });
+
+        $response = $this->actingAs($user)->spaPost("/api/memos/{$memo->id}/salvage");
+
+        $response->assertStatus(404);
+        $response->assertJson(['messages' => ['メモが見つかりませんでした。']]);
+    }
+
+    public function test_取得後に別の処理で復元された場合422が返ること(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id]);
+        $memo->delete();
+        Memo::retrieved(function (Memo $retrieved): void {
+            DB::table('memos')->where('id', $retrieved->id)->update(['deleted_at' => null]);
+        });
 
         $response = $this->actingAs($user)->spaPost("/api/memos/{$memo->id}/salvage");
 
