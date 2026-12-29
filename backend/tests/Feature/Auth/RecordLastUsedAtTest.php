@@ -5,7 +5,9 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\TestCase;
 
 class RecordLastUsedAtTest extends TestCase
@@ -139,6 +141,22 @@ class RecordLastUsedAtTest extends TestCase
         $this->spaPost('/api/spa/login', ['email' => $user->email, 'password' => 'wrong-password'])
             ->assertStatus(401);
 
+        $this->assertLastUsedAt($user, null);
+    }
+
+    // --- 記録に失敗した場合 ---
+
+    public function test_記録に失敗しても本来のレスポンスが返り例外が報告されること(): void
+    {
+        Exceptions::fake();
+        $user = User::factory()->create();
+        User::updating(function (): void {
+            throw new RuntimeException('最終利用日時の記録に失敗');
+        });
+
+        $this->useApiAt($user, '2026-01-10 03:00:00');
+
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === '最終利用日時の記録に失敗');
         $this->assertLastUsedAt($user, null);
     }
 }
