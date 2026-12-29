@@ -6,6 +6,7 @@ use App\Models\Memo;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -344,6 +345,28 @@ class UpdateMemoApiTest extends TestCase
         ]);
         $response->assertJsonStructure(['saved']);
         $this->assertDatabaseMissing('memos', ['id' => $memo->id, 'title' => '新タイトル']);
+    }
+
+    public function test_取得後の同じ秒の間に編集されていた場合も409が返ること(): void
+    {
+        $this->travelTo(Carbon::parse('2026-01-01 12:00:00.100'));
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id]);
+        $fetchedAt = $memo->fresh()?->edited_at->toJSON();
+
+        $this->travelTo(Carbon::parse('2026-01-01 12:00:00.900'));
+        $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => '先に保存した編集',
+            'fetched_at' => $fetchedAt,
+        ])->assertStatus(200);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => '後から保存した編集',
+            'fetched_at' => $fetchedAt,
+        ]);
+
+        $response->assertStatus(409);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '先に保存した編集']);
     }
 
     public function test_未認証の場合401が返ること(): void

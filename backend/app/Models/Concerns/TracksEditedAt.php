@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * `updated_at`は行の更新日時で、編集以外の更新(has_tagsの同期など)でも変わる。
  * クエリビルダーの`update()`・SoftDeletesの論理削除・`increment()`/`decrement()`は`updateTimestamps()`を通らないため、`edited_at`は変わらない。
+ * 同じ秒の間に続けて編集した場合は、楽観的排他制御(DetectsStaleData)が検出できるように、`edited_at`だけ前回の1秒後にする。
  * 編集対象の属性は各モデルが`editableAttributes()`で明示する。`$fillable`とは連動しない。
  * `edited_at`のdatetimeキャストもこのトレイトが登録するため、モデル側の`casts()`には書かない。
  *
@@ -43,8 +45,8 @@ trait TracksEditedAt
     {
         $this->isMarkedAsEdited = true;
 
-        // dirtyにするための仮の値。保存時にupdateTimestamps()でupdated_atと同じ時刻に揃える
-        $this->setAttribute('edited_at', $this->freshTimestamp());
+        // dirtyにするための仮の値。保存時にupdateTimestamps()で設定し直す
+        $this->setAttribute('edited_at', $this->nextEditedAt($this->freshTimestamp()));
 
         return $this;
     }
@@ -60,12 +62,29 @@ trait TracksEditedAt
         $sourceColumn = $this->exists ? $this->getUpdatedAtColumn() : $this->getCreatedAtColumn();
 
         if ($sourceColumn !== null && $this->shouldStampEditedAt()) {
-            $this->setAttribute('edited_at', $this->getAttribute($sourceColumn));
+            $timestamp = $this->getAttribute($sourceColumn);
+            $this->setAttribute('edited_at', $this->exists ? $this->nextEditedAt($timestamp) : $timestamp);
         }
 
         $this->isMarkedAsEdited = false;
 
         return $this;
+    }
+
+    /**
+     * 編集日時を、必ず前回の`edited_at`より後の時刻にする。
+     * カラムは秒精度のため、同じ秒に編集すると前回と同じ値になり、編集されたことを検出できない。
+     */
+    private function nextEditedAt(CarbonInterface $editedAt): CarbonInterface
+    {
+        $previous = $this->getOriginal('edited_at');
+        $editedAt = $editedAt->copy()->startOfSecond();
+
+        if ($previous instanceof CarbonInterface && $editedAt->lte($previous)) {
+            return $previous->copy()->addSecond();
+        }
+
+        return $editedAt;
     }
 
     /**

@@ -73,6 +73,20 @@ class TracksEditedAtTest extends TestCase
         $this->assertSame($fresh?->updated_at?->toIso8601String(), $fresh?->edited_at->toIso8601String());
     }
 
+    public function test_同じ秒の間に編集するとedited_atが1秒ずつ進むこと(): void
+    {
+        $this->travelTo(Carbon::parse('2026-01-01 00:00:00.100'));
+        $fixture = $this->createFixture();
+
+        $this->travelTo(Carbon::parse('2026-01-01 00:00:00.900'));
+        $fixture->update(['name' => '1回目']);
+        $this->assertSame('2026-01-01T00:00:01+00:00', $this->fetchEditedAt($fixture));
+
+        // 属性が変わらない編集(タグの付け替えなど)も、同じ秒のうちに検出できる
+        $fixture->markAsEdited()->save();
+        $this->assertSame('2026-01-01T00:00:02+00:00', $this->fetchEditedAt($fixture));
+    }
+
     public function test_編集対象外の属性だけが変わってもedited_atは変わらないこと(): void
     {
         $fixture = $this->createFixture();
