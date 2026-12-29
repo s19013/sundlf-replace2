@@ -39,11 +39,11 @@ class CompletelyDeleteMemoApiTest extends TestCase
     {
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $tag = Tag::factory()->create(['user_id' => $user->id]);
+        $tag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
         $memo->tags()->attach($tag->id);
         $memo->delete();
 
-        $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}/completely");
+        $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}/completely")->assertStatus(200);
 
         $this->assertDatabaseMissing('memo_tags', ['memo_id' => $memo->id]);
     }
