@@ -5,6 +5,13 @@ namespace App\Tools;
 class SearchToolKit
 {
     /**
+     * parseSearchQueryでエスケープした検索語をLIKEに渡すときの、ESCAPE句。
+     *
+     * `\` は文字列リテラルでの扱いがDBによって異なる(MySQL/MariaDBだけ `\\` と書く必要がある)ため、どのDBでも同じ書き方になる `!` を使う。
+     */
+    public const LIKE_ESCAPE_CLAUSE = "ESCAPE '!'";
+
+    /**
      * @return array{and: array<string>, not: array<string>}
      */
     public static function parseSearchQuery(string $keyword): array
@@ -15,39 +22,11 @@ class SearchToolKit
         return self::classifyTerms($terms);
     }
 
-    /**
-     * parseSearchQueryでエスケープした検索語をLIKEに渡すときの、ESCAPE句を返す。
-     *
-     * MySQL/MariaDBの文字列リテラルは `\` をエスケープ文字として解釈するため、
-     * ESCAPE句に渡すバックスラッシュ自体を `\\` にエスケープする必要がある。
-     */
-    public static function likeEscapeClause(string $driverName): string
-    {
-        return in_array($driverName, ['mysql', 'mariadb'], true) ? "ESCAPE '\\\\'" : "ESCAPE '\\'";
-    }
-
     /**sqlでlike検索する前にするエスケープ処理 */
     private static function sqlEscape(string $keyword): string
     {
-        // エスケープ文字自体（\）を先にエスケープ
-        $escaped = preg_replace(
-            '/\\\\/',
-            '\\\\\\\\',
-            $keyword) ?? $keyword;
-
-        // %をエスケープ
-        $escaped = preg_replace(
-            '/%/',
-            '\%',
-            $escaped) ?? $escaped;
-
-        // _をエスケープ
-        $escaped = preg_replace(
-            '/_/',
-            '\_',
-            $escaped) ?? $escaped;
-
-        return $escaped;
+        // エスケープ文字自体（!）を先にエスケープ
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
     }
 
     /**

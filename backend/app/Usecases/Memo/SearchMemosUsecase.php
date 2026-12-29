@@ -12,7 +12,6 @@ use App\Models\User;
 use App\Tools\SearchToolKit;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class SearchMemosUsecase
 {
@@ -35,7 +34,7 @@ class SearchMemosUsecase
             };
 
             $parsed = SearchToolKit::parseSearchQuery($request->string('keyword')->toString());
-            $escapeClause = SearchToolKit::likeEscapeClause(DB::connection()->getDriverName());
+            $escapeClause = SearchToolKit::LIKE_ESCAPE_CLAUSE;
 
             foreach ($parsed['and'] as $word) {
                 $query->where(function ($andQuery) use ($columns, $word, $escapeClause): void {
