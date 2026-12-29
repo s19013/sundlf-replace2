@@ -32,6 +32,9 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    /** 最終利用日時の「1日」を区切るタイムゾーン */
+    private const USAGE_DAY_TIMEZONE = 'Asia/Tokyo';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -68,12 +71,22 @@ class User extends Authenticatable
     }
 
     /**
-     * 最終ログイン日時を現在時刻(UTC)で更新する。
+     * その日(日本時間)初めての利用であれば、最終利用日時を現在時刻(UTC)で更新する。
+     *
+     * プロフィールの変更ではないため、updated_atは更新しない。
      */
-    public function updateLoginAt(): void
+    public function recordLastUsedAt(): void
     {
-        $this->last_used_at = now('UTC');
-        $this->save();
+        $startOfToday = now(self::USAGE_DAY_TIMEZONE)->startOfDay();
+
+        if ($this->last_used_at?->greaterThanOrEqualTo($startOfToday)) {
+            return;
+        }
+
+        self::withoutTimestamps(function (): void {
+            $this->last_used_at = now('UTC');
+            $this->save();
+        });
     }
 
     /**
