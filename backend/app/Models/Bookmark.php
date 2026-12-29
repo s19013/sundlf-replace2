@@ -53,7 +53,7 @@ class Bookmark extends Entry
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'bookmark_tags', 'bookmark_id', 'tag_id')
+        return $this->belongsToMany(Tag::class, 'bookmark_tags')
             ->using(BookmarkTag::class)
             ->withTimestamps();
     }

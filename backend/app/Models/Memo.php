@@ -53,7 +53,7 @@ class Memo extends Entry
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'memo_tags', 'memo_id', 'tag_id')
+        return $this->belongsToMany(Tag::class, 'memo_tags')
             ->using(MemoTag::class)
             ->withTimestamps();
     }
