@@ -249,7 +249,7 @@ class ImportLegacyDataCommand extends Command
                         'remember_token' => $row->remember_token,
                         'created_at' => $row->created_at,
                         'updated_at' => $row->updated_at,
-                        'logined_at' => $row->logined_at,
+                        'last_used_at' => $row->logined_at,
                     ];
                 })->all());
                 $bar->advance($rows->count());

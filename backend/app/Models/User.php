@@ -17,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $remember_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $logined_at
+ * @property \Illuminate\Support\Carbon|null $last_used_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Memo> $memos
  * @property-read int|null $memos_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Bookmark> $bookmarks
@@ -62,7 +62,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'logined_at' => 'datetime',
+            'last_used_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
@@ -72,7 +72,7 @@ class User extends Authenticatable
      */
     public function updateLoginAt(): void
     {
-        $this->logined_at = now('UTC');
+        $this->last_used_at = now('UTC');
         $this->save();
     }
 

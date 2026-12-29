@@ -117,6 +117,16 @@ class ImportLegacyDataCommandTest extends TestCase
         ]);
     }
 
+    public function test_ユーザーの最終利用日時に旧データの最終ログイン日時が設定されること(): void
+    {
+        $this->seedLegacyData();
+        DB::connection('legacy')->table('users')->where('id', 1)->update(['logined_at' => '2020-01-05 03:00:00']);
+
+        $this->runImport();
+
+        $this->assertDatabaseHas('users', ['id' => 1, 'last_used_at' => '2020-01-05 03:00:00']);
+    }
+
     public function test_メモとブックマークの編集日時に旧データの更新日時が設定されること(): void
     {
         $this->seedLegacyData();
