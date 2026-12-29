@@ -17,7 +17,7 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $remember_token
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property \Illuminate\Support\Carbon|null $logined_at
+ * @property \Illuminate\Support\Carbon|null $last_used_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Memo> $memos
  * @property-read int|null $memos_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Bookmark> $bookmarks
@@ -31,6 +31,9 @@ class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
+
+    /** 最終利用日時の「1日」を区切るタイムゾーン */
+    private const USAGE_DAY_TIMEZONE = 'Asia/Tokyo';
 
     /**
      * The attributes that are mass assignable.
@@ -62,18 +65,28 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'logined_at' => 'datetime',
+            'last_used_at' => 'datetime',
             'password' => 'hashed',
         ];
     }
 
     /**
-     * 最終ログイン日時を現在時刻(UTC)で更新する。
+     * その日(日本時間)初めての利用であれば、最終利用日時を現在時刻(UTC)で更新する。
+     *
+     * プロフィールの変更ではないため、updated_atは更新しない。
      */
-    public function updateLoginAt(): void
+    public function recordLastUsedAt(): void
     {
-        $this->logined_at = now('UTC');
-        $this->save();
+        $startOfToday = now(self::USAGE_DAY_TIMEZONE)->startOfDay();
+
+        if ($this->last_used_at?->greaterThanOrEqualTo($startOfToday)) {
+            return;
+        }
+
+        self::withoutTimestamps(function (): void {
+            $this->last_used_at = now('UTC');
+            $this->save();
+        });
     }
 
     /**

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
-            $table->timestamp('logined_at')->nullable();
+            $table->timestamp('last_used_at')->nullable();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

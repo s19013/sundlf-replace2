@@ -10,7 +10,7 @@
 | remember_token      | 自動ログイン用トークン | varchar(100)          | true     | NULL         | false         | Laravelの「ログイン状態を保持する」機能用トークン                 |
 | created_at          | 作成日時              | timestamp             | true     | NULL         | false         |                                                                     |
 | updated_at          | 更新日時              | timestamp             | true     | NULL         | false         |                                                                     |
-| logined_at          | 最終ログイン日時       | timestamp             | true     | NULL         | false         |                                                                     |
+| last_used_at        | 最終利用日時          | timestamp             | true     | NULL         | false         | 最後に使った日(日本時間)の、初回利用の日時。同じ日の2回目以降の利用では更新しない。アクティブユーザーの調査に使う |
 
 # リレーション
 

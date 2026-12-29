@@ -8,9 +8,11 @@
 
 # 関数
 
-## updateLoginAt
+## recordLastUsedAt
 
-now(UTC)で更新
+その日(日本時間)初めての利用であれば、last_used_atをnow(UTC)で更新する。updated_atは更新しない。
+
+ミドルウェア`RecordLastUsedAt`が、ログイン中のユーザーの全APIリクエストで呼び出す。
 
 # リレーション
 
