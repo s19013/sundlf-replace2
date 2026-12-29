@@ -163,7 +163,6 @@ class CreateMemoApiTest extends TestCase
         $response = $this->actingAs($user)->spaPost('/api/memos', ['title' => '新規メモ', 'tags' => ['abc']]);
 
         $response->assertStatus(422);
-        $response->assertJsonValidationErrors(['tags.0']);
         $response->assertJsonValidationErrors('tags.0');
     }
 
