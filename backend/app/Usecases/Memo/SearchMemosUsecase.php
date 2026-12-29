@@ -7,7 +7,10 @@ use App\Facades\Authenticated;
 use App\Http\Requests\Memo\SearchMemoRequest;
 use App\Http\Resources\MemoResource;
 use App\Http\Resources\PaginationResource;
+use App\Models\Memo;
+use App\Models\User;
 use App\Tools\SearchToolKit;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -72,21 +75,8 @@ class SearchMemosUsecase
             $query->where('stars', (int) $request->input('stars'));
         }
 
-        if ($request->filled('created_at_range_start')) {
-            $query->where('created_at', '>=', $request->date('created_at_range_start'));
-        }
-
-        if ($request->filled('created_at_range_end')) {
-            $query->where('created_at', '<=', $request->date('created_at_range_end'));
-        }
-
-        if ($request->filled('edited_at_range_start')) {
-            $query->where('edited_at', '>=', $request->date('edited_at_range_start'));
-        }
-
-        if ($request->filled('edited_at_range_end')) {
-            $query->where('edited_at', '<=', $request->date('edited_at_range_end'));
-        }
+        $this->filterByDateRange($query, $request, 'created_at');
+        $this->filterByDateRange($query, $request, 'edited_at');
 
         $sort = $request->string('sort', 'edited_at')->toString();
         $itemNumber = $request->integer('item_number') ?: 10;
@@ -110,5 +100,37 @@ class SearchMemosUsecase
             'memos' => MemoResource::collection($memos->getCollection()),
             'pagination' => new PaginationResource($memos),
         ]);
+    }
+
+    /**
+     * `{カラム名}_range_start`・`{カラム名}_range_end`で期間を絞り込む。両端を含む。
+     *
+     * DBにはUTCで保存しているため、オフセット付きの日時はUTCに変換してから比較する。
+     * 時刻の無い終了日は、その日の終わりまで含むように翌日0時未満で比較する。
+     *
+     * @param  HasMany<Memo, User>  $query
+     * @param  'created_at'|'edited_at'  $column
+     */
+    private function filterByDateRange(HasMany $query, SearchMemoRequest $request, string $column): void
+    {
+        $start = $request->date("{$column}_range_start");
+
+        if ($start !== null) {
+            $query->where($column, '>=', $start->utc());
+        }
+
+        $end = $request->date("{$column}_range_end");
+
+        if ($end === null) {
+            return;
+        }
+
+        $isDateOnly = date_parse($request->string("{$column}_range_end")->toString())['hour'] === false;
+
+        if ($isDateOnly) {
+            $query->where($column, '<', $end->addDay()->utc());
+        } else {
+            $query->where($column, '<=', $end->utc());
+        }
     }
 }
