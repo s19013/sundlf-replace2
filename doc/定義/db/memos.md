@@ -7,7 +7,7 @@
 | count      | 閲覧数         | bigint(20) UNSIGNED | false    | 0            | false        | 閲覧数増加APIで加算される（`メモ閲覧数増加api.md`参照、下記「count」参照） |
 | stars      | 星の数         | UNSIGNED TINYINT    | false    | 0            | false        | 0 ~ 5                                                                     |
 | title      | タイトル       | varchar(255)        | false    |              | false        |                                                                           |
-| body       | 本文           | longtext            | false    |              | false        | md方式で記述される想定（`メモ/概要.md`参照）                              |
+| body       | 本文           | longtext            | true     | NULL         | false        | md方式で記述される想定（`メモ/概要.md`参照）。未入力なら NULL             |
 | has_tags   | タグもちフラグ | bool                | false    | false        | true         | タグを1つ以上紐付けているか。タグなし検索で使う（下記「has_tags」参照）   |
 | deleted_at | 論理削除日時   | timestamp           | true     | NULL         | true         | 値が入るとゴミ箱扱い（`Memo.md`の状態定義参照）                           |
 | created_at | 作成日時       | timestamp           | true     | NULL         | false        |                                                                           |

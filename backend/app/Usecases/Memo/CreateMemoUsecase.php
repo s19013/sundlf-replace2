@@ -19,7 +19,7 @@ class CreateMemoUsecase
         $memo = DB::transaction(function () use ($request, $user) {
             $memo = $user->memos()->create([
                 'title' => $request->input('title') ?? '',
-                'body' => $request->input('body') ?? '',
+                'body' => $request->input('body'),
                 'stars' => $request->input('stars') ?? 0,
             ]);
 

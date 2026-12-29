@@ -76,6 +76,21 @@ class SearchMemosApiTest extends TestCase
         $response->assertJsonPath('memos.0.title', '甘いフルーツ');
     }
 
+    public function test_本文がnullのメモは本文のマイナスキーワードで除外されないこと(): void
+    {
+        $user = User::factory()->create();
+        $memoWithoutBody = Memo::factory()->create(['user_id' => $user->id, 'title' => 'フルーツ', 'body' => null]);
+        Memo::factory()->create(['user_id' => $user->id, 'title' => 'フルーツ', 'body' => '酸っぱい']);
+
+        foreach (['body' => '-酸っぱい', 'both' => 'フルーツ -酸っぱい'] as $target => $keyword) {
+            $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query(['keyword' => $keyword, 'target' => $target]));
+
+            $response->assertStatus(200);
+            $response->assertJsonCount(1, 'memos');
+            $response->assertJsonPath('memos.0.id', $memoWithoutBody->id);
+        }
+    }
+
     public function test_targetにbodyを指定すると本文のみ検索されること(): void
     {
         $user = User::factory()->create();

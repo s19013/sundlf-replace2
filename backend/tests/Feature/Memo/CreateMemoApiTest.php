@@ -55,6 +55,18 @@ class CreateMemoApiTest extends TestCase
         ]);
     }
 
+    public function test_本文を指定せずに作成するとbodyがnullで保存されること(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->spaPost('/api/memos', [
+            'title' => '新規メモ',
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('memos', ['id' => $response->json('id'), 'body' => null]);
+    }
+
     public function test_タグを指定して作成すると紐付き該当タグのcountがincreaseすること(): void
     {
         $user = User::factory()->create();
