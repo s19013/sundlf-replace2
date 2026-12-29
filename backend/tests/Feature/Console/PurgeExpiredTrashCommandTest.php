@@ -70,7 +70,7 @@ class PurgeExpiredTrashCommandTest extends TestCase
         }
     }
 
-    public function test_紐付けが消えメモの分だけタグの使用回数が減りタグ自体は残ること(): void
+    public function test_紐付けが消えてタグの使用回数が減りタグ自体は残ること(): void
     {
         $memo = Memo::factory()->create(['deleted_at' => now()->subDays(30)]);
         $bookmark = Bookmark::factory()->create(['user_id' => $memo->user_id, 'deleted_at' => now()->subDays(30)]);
@@ -82,21 +82,7 @@ class PurgeExpiredTrashCommandTest extends TestCase
 
         $this->assertDatabaseEmpty('memo_tags');
         $this->assertDatabaseEmpty('bookmark_tags');
-        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 2]);
-    }
-
-    public function test_ブックマークだけに付いたタグの使用回数は0のまま変わらないこと(): void
-    {
-        $bookmark = Bookmark::factory()->create(['deleted_at' => now()->subDays(30)]);
-        $tag = Tag::factory()->usageCount(0)->create(['user_id' => $bookmark->user_id]);
-        $bookmark->tags()->attach($tag->id);
-
-        $this->purgeTrash()
-            ->expectsOutputToContain('メモ: 0件、ブックマーク: 1件、失敗: 0件')
-            ->assertSuccessful();
-
-        $this->assertModelMissing($bookmark);
-        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 1]);
     }
 
     public function test_処理の途中で復元されたメモは削除されないこと(): void

@@ -393,7 +393,7 @@ class ImportLegacyDataCommand extends Command
         // **論理削除済み(`deleted_at`が非NULL)の場合**: `tags` へ移行しない。
         // **論理削除済みタグを参照する`article_tags`/`book_mark_tags`行の場合**: 中間テーブルへ移行しない。
         // **有効なタグ同士で重複する場合**: 後続行の名前を `"{元の名前}(旧タグID:{id})"` にリネームして移行する。
-        // `count`は旧データの値(ブックマークの紐付けも数えている)を使わず、紐付けの移行後にrecalculateTagCountsで計算する。
+        // `count`は旧データの値(移行しない紐付けの分も含む)を使わず、紐付けの移行後にrecalculateTagCountsで計算する。
         $rows = $legacy->table('tags')
             ->select('id', 'name', 'user_id', 'created_at', 'updated_at')
             ->whereNull('deleted_at')
@@ -458,9 +458,9 @@ class ImportLegacyDataCommand extends Command
     }
 
     /**
-     * `tags.count`(使用回数)を、移行したメモの紐付けの数(ゴミ箱内のメモも含む)で計算する。
-     * アプリはメモの紐付けの増減と完全削除でだけ増減するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
-     * 旧データの`count`はブックマークの紐付けも数えており、移行しない紐付けの分も差し引かれていないため使わない。
+     * `tags.count`(使用回数)を、移行したメモとブックマークの紐付けの数(ゴミ箱内も含む)で計算する。
+     * アプリはメモ・ブックマークのどちらの完全削除でも減算するため、同じ定義にそろえないと減算で0を下回る(UNSIGNEDの範囲外になる)。
+     * 旧データの`count`は、移行しない紐付けの分が差し引かれていないため使わない。
      */
     private function recalculateTagCounts(): void
     {
@@ -469,6 +469,7 @@ class ImportLegacyDataCommand extends Command
         DB::table('tags')->update([
             'count' => DB::raw(
                 '(SELECT COUNT(*) FROM memo_tags WHERE memo_tags.tag_id = tags.id)'
+                .' + (SELECT COUNT(*) FROM bookmark_tags WHERE bookmark_tags.tag_id = tags.id)'
             ),
         ]);
     }

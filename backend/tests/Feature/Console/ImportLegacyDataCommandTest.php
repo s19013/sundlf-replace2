@@ -224,12 +224,12 @@ class ImportLegacyDataCommandTest extends TestCase
         }
     }
 
-    public function test_タグの使用回数は旧データの値を使わずゴミ箱内も含むメモの紐付け数から計算されること(): void
+    public function test_タグの使用回数は旧データの値を使わずゴミ箱内も含むメモとブックマークの紐付け数から計算されること(): void
     {
         $this->seedLegacyData();
         $legacy = DB::connection('legacy');
-        // 旧データのcount(2)は、メモ1とブックマーク1の紐付けを数えている
-        // ゴミ箱内のメモ5にもタグ1を付け、紐付けの無いタグ3には実態と合わないcountを入れる
+        // タグ1はメモ1とブックマーク1に付いている(旧データのcountは2)
+        // ゴミ箱内のメモ5にもタグ1を付けて旧データのcountとずらし、紐付けの無いタグ3には実態と合わないcountを入れる
         $legacy->table('articles')->insert([
             'id' => 5, 'user_id' => 1, 'count' => 0, 'title' => 'メモ5', 'body' => '本文5',
             'deleted_at' => '2020-02-10 00:00:00', 'created_at' => '2020-02-01 00:00:00', 'updated_at' => '2020-02-05 12:00:00',
@@ -242,7 +242,7 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->runImport();
 
         $this->assertDatabaseHas('memo_tags', ['memo_id' => 5, 'tag_id' => 1]);
-        $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 2]);
+        $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 3]);
         $this->assertDatabaseHas('tags', ['id' => 3, 'count' => 0]);
     }
 
