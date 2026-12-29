@@ -112,4 +112,21 @@ class RegisterApiTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['email']);
     }
+
+    // --- 回数制限 ---
+
+    public function test_1分間に10回を超えて登録すると429が返ること(): void
+    {
+        // 登録するとログイン状態になるが、ユーザーが変わっても同じIPアドレスとして数える
+        for ($i = 1; $i <= 10; $i++) {
+            $this->spaPost('/api/spa/register', $this->validRegisterData(['email' => "test{$i}@example.com"]))
+                ->assertStatus(200);
+        }
+
+        $this->spaPost('/api/spa/register', $this->validRegisterData(['email' => 'test11@example.com']))
+            ->assertStatus(429);
+        $this->assertDatabaseCount('users', 10);
+        // ログインの回数制限とは別に数える
+        $this->assertNotSame(429, $this->spaPost('/api/spa/login', [])->getStatusCode());
+    }
 }
