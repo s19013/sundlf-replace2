@@ -41,6 +41,33 @@ class UpdateMemoApiTest extends TestCase
         $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
+    public function test_レスポンスのedited_atを使えば続けて更新しても競合にならないこと(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id, 'edited_at' => '2026-01-01 00:00:00']);
+        $tag = Tag::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => '1回目',
+            'tags' => [$tag->id],
+            'fetched_at' => '2026-01-01T00:00:00Z',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('memo.title', '1回目');
+        $response->assertJsonPath('memo.tags.0.id', $tag->id);
+        $response->assertJsonPath('memo.edited_at', $memo->fresh()?->edited_at->toJSON());
+
+        $this->travel(1)->minutes();
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => '2回目',
+            'fetched_at' => $response->json('memo.edited_at'),
+        ]);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '2回目']);
+    }
+
     public function test_本文に空文字かnullを送ると本文が空になりedited_atが更新されること(): void
     {
         $user = User::factory()->create();
