@@ -232,7 +232,7 @@ class UpdateMemoApiTest extends TestCase
         $response->assertJson([
             'messages' => [
                 '保存できませんでした。',
-                '他の画面で記事が更新されています。',
+                '他の画面でメモが更新されています。',
                 '競合状態を修正してください',
             ],
         ]);
