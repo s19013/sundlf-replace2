@@ -284,4 +284,24 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->assertDatabaseHas('tags', ['id' => 3, 'edited_at' => '2020-04-03 00:00:00']);
         $this->assertDatabaseHas('tags', ['id' => 4, 'edited_at' => $now]);
     }
+
+    public function test_同じユーザーの有効なタグの名前が重複する場合は2件目以降がリネームされること(): void
+    {
+        $this->seedLegacyData();
+        $legacy = DB::connection('legacy');
+        $legacy->table('users')->insert(['id' => 2, 'name' => '別ユーザー', 'email' => 'other@example.com', 'password' => 'hashed']);
+        $legacy->table('tags')->insert([
+            ['id' => 3, 'name' => '有効なタグ', 'user_id' => 1, 'count' => 0, 'deleted_at' => null],
+            ['id' => 4, 'name' => '削除済みタグ', 'user_id' => 1, 'count' => 0, 'deleted_at' => null],
+            ['id' => 5, 'name' => '有効なタグ', 'user_id' => 2, 'count' => 0, 'deleted_at' => null],
+        ]);
+
+        $this->runImport();
+
+        $this->assertDatabaseHas('tags', ['id' => 1, 'name' => '有効なタグ']);
+        $this->assertDatabaseHas('tags', ['id' => 3, 'name' => '有効なタグ(旧タグID:3)']);
+        // 論理削除済みのタグ・別ユーザーのタグとは重複扱いにしない
+        $this->assertDatabaseHas('tags', ['id' => 4, 'name' => '削除済みタグ']);
+        $this->assertDatabaseHas('tags', ['id' => 5, 'name' => '有効なタグ']);
+    }
 }

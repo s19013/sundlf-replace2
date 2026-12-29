@@ -49,6 +49,9 @@ class ImportLegacyDataCommand extends Command
         'users',
     ];
 
+    /** 移行先のtags.nameの照合順序。create_tags_tableマイグレーションと一致させる */
+    private const TAG_NAME_COLLATION = 'utf8mb4_uca1400_as_ci';
+
     /** legacy側の中間テーブル => [親テーブルへの外部キー, 親テーブル, 親の表示名, 移行先の中間テーブル, 移行先の外部キー] */
     private const TAGGING_TABLES = [
         'article_tags' => ['article_id', 'articles', 'メモ', 'memo_tags', 'memo_id'],
@@ -327,6 +330,7 @@ class ImportLegacyDataCommand extends Command
 
     /**
      * 新スキーマの unique(['user_id', 'name']) に抵触する重複(同一 user_id + name の組)を検出する。
+     * 「PHP」と「php」のように、移行先の照合順序で同じ名前とみなされる組も重複として扱う。
      * id は article_tags/book_mark_tags から参照されているため変更しない。
      *
      * 論理削除済み(deleted_atが非NULL)の行は移植対象外のため、ここでは有効な行のみを対象に判定する。
@@ -336,34 +340,32 @@ class ImportLegacyDataCommand extends Command
      */
     private function detectDuplicateTags(ConnectionInterface $legacy): Collection
     {
-        $rows = $legacy->table('tags')
+        // 旧DBの既定の照合順序は濁点を区別しないため、移行先のtags.nameと同じ照合順序を指定して比較する
+        $isMariaDb = in_array(DB::connection('legacy')->getDriverName(), ['mysql', 'mariadb'], true);
+        $collate = $isMariaDb ? ' COLLATE '.self::TAG_NAME_COLLATION : '';
+
+        return $legacy->table('tags')
             ->select('id', 'name', 'user_id')
             ->whereNull('deleted_at')
+            ->whereExists(function (Builder $query) use ($collate): void {
+                $query->selectRaw('1')
+                    ->from('tags', 'earlier')
+                    ->whereColumn('earlier.user_id', 'tags.user_id')
+                    ->whereColumn('earlier.id', '<', 'tags.id')
+                    ->whereNull('earlier.deleted_at')
+                    ->whereRaw("earlier.name = tags.name{$collate}");
+            })
             ->orderBy('id')
-            ->get();
-
-        $seen = [];
-        $duplicates = collect();
-
-        /** @var stdClass $row */
-        foreach ($rows as $row) {
-            $key = $row->user_id.':'.$row->name;
-
-            if (isset($seen[$key])) {
-                $duplicates->push([
+            ->get()
+            ->map(function (stdClass $row): array {
+                /** @var stdClass&object{id: int|string, user_id: int|string, name: string} $row */
+                return [
                     'id' => $row->id,
                     'user_id' => $row->user_id,
                     'name' => $row->name,
                     'renamed_name' => sprintf('%s(旧タグID:%s)', $row->name, $row->id),
-                ]);
-
-                continue;
-            }
-
-            $seen[$key] = true;
-        }
-
-        return $duplicates;
+                ];
+            });
     }
 
     private function importTags(ConnectionInterface $legacy, int $chunk): void
