@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -48,9 +49,6 @@ class ImportLegacyDataCommand extends Command
         'memos',
         'users',
     ];
-
-    /** 移行先のtags.nameの照合順序。create_tags_tableマイグレーションと一致させる */
-    private const TAG_NAME_COLLATION = 'utf8mb4_uca1400_as_ci';
 
     /** legacy側の中間テーブル => [親テーブルへの外部キー, 親テーブル, 親の表示名, 移行先の中間テーブル, 移行先の外部キー] */
     private const TAGGING_TABLES = [
@@ -340,9 +338,11 @@ class ImportLegacyDataCommand extends Command
      */
     private function detectDuplicateTags(ConnectionInterface $legacy): Collection
     {
-        // 旧DBの既定の照合順序は濁点を区別しないため、移行先のtags.nameと同じ照合順序を指定して比較する
-        $isMariaDb = in_array(DB::connection('legacy')->getDriverName(), ['mysql', 'mariadb'], true);
-        $collate = $isMariaDb ? ' COLLATE '.self::TAG_NAME_COLLATION : '';
+        // 旧DBの既定の照合順序は濁点を区別しないため、移行先のtags.nameの照合順序で比較する。SQLite(テスト)には同じ照合順序が無いため指定しない
+        $collation = $legacy instanceof MySqlConnection
+            ? collect(Schema::getColumns('tags'))->firstWhere('name', 'name')['collation'] ?? null
+            : null;
+        $collate = $collation === null ? '' : " COLLATE {$collation}";
 
         return $legacy->table('tags')
             ->select('id', 'name', 'user_id')
