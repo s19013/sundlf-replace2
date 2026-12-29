@@ -62,8 +62,7 @@ trait TracksEditedAt
         $sourceColumn = $this->exists ? $this->getUpdatedAtColumn() : $this->getCreatedAtColumn();
 
         if ($sourceColumn !== null && $this->shouldStampEditedAt()) {
-            $timestamp = $this->getAttribute($sourceColumn);
-            $this->setAttribute('edited_at', $this->exists ? $this->nextEditedAt($timestamp) : $timestamp);
+            $this->setAttribute('edited_at', $this->nextEditedAt($this->getAttribute($sourceColumn)));
         }
 
         $this->isMarkedAsEdited = false;
@@ -78,13 +77,8 @@ trait TracksEditedAt
     private function nextEditedAt(CarbonInterface $editedAt): CarbonInterface
     {
         $previous = $this->getOriginal('edited_at');
-        $editedAt = $editedAt->copy()->startOfSecond();
 
-        if ($previous instanceof CarbonInterface && $editedAt->lte($previous)) {
-            return $previous->copy()->addSecond();
-        }
-
-        return $editedAt;
+        return $previous instanceof CarbonInterface ? $editedAt->max($previous->addSecond()) : $editedAt;
     }
 
     /**
