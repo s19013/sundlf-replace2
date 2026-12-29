@@ -156,6 +156,19 @@ class CreateMemoApiTest extends TestCase
         $this->assertDatabaseCount('memos', 0);
     }
 
+    public function test_タイトルは255文字まで作成でき256文字以上は422が返ること(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->spaPost('/api/memos', ['title' => str_repeat('あ', 255)])->assertStatus(200);
+
+        $response = $this->actingAs($user)->spaPost('/api/memos', ['title' => str_repeat('あ', 256)]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['title']);
+        $this->assertDatabaseCount('memos', 1);
+    }
+
     public function test_tagsに数値以外を含めると422が返ること(): void
     {
         $user = User::factory()->create();

@@ -248,6 +248,21 @@ class UpdateMemoApiTest extends TestCase
         }
     }
 
+    public function test_タイトルが256文字以上の場合422が返り更新されないこと(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id, 'title' => '題名']);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'title' => str_repeat('あ', 256),
+            'fetched_at' => now()->toIso8601String(),
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors(['title']);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '題名']);
+    }
+
     public function test_更新対象のメモが存在しない場合404が返ること(): void
     {
         $user = User::factory()->create();
