@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
 /**
- * @property int $article_id
+ * @property int $memo_id
  * @property int $tag_id
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -17,15 +17,15 @@ class MemoTag extends Pivot
     use SyncsEntryHasTags;
 
     /**
-     * 命名規則上の推測テーブル名(memo_tags)と実テーブル名が異なるため明示する。
+     * Pivotの既定のテーブル名は単数形(memo_tag)になるため明示する。
      */
-    protected $table = 'article_tags';
+    protected $table = 'memo_tags';
 
     /**
      * @return Builder<Memo>
      */
     protected function parentEntryQuery(): Builder
     {
-        return Memo::withTrashed()->whereKey($this->article_id);
+        return Memo::withTrashed()->whereKey($this->memo_id);
     }
 }

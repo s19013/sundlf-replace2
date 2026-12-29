@@ -36,6 +36,6 @@ class DefaultsCountToZeroTest extends TestCase
 
         $memo->update(['title' => '変更後のタイトル']);
 
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'count' => 5]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'count' => 5]);
     }
 }

@@ -18,8 +18,8 @@ use Illuminate\Notifications\Notifiable;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $logined_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Memo> $articles
- * @property-read int|null $articles_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Memo> $memos
+ * @property-read int|null $memos_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\BookMark> $bookMarks
  * @property-read int|null $book_marks_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
@@ -79,7 +79,7 @@ class User extends Authenticatable
     /**
      * @return HasMany<Memo, $this>
      */
-    public function articles(): HasMany
+    public function memos(): HasMany
     {
         return $this->hasMany(Memo::class);
     }

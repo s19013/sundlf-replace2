@@ -29,11 +29,6 @@ class Memo extends Entry
     use HasFactory;
 
     /**
-     * 旧システムでは`article`という名前だった名残でテーブル名がクラス名の規約と一致しない。
-     */
-    protected $table = 'articles';
-
-    /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
@@ -58,7 +53,7 @@ class Memo extends Entry
      */
     public function tags(): BelongsToMany
     {
-        return $this->belongsToMany(Tag::class, 'article_tags', 'article_id', 'tag_id')
+        return $this->belongsToMany(Tag::class, 'memo_tags', 'memo_id', 'tag_id')
             ->using(MemoTag::class)
             ->withTimestamps();
     }

@@ -55,7 +55,7 @@ class DeleteTagApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
-        $this->assertDatabaseMissing('article_tags', ['tag_id' => $tag->id]);
+        $this->assertDatabaseMissing('memo_tags', ['tag_id' => $tag->id]);
         $this->assertDatabaseMissing('book_mark_tags', ['tag_id' => $tag->id]);
     }
 
@@ -70,7 +70,7 @@ class DeleteTagApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
         $this->assertDatabaseHas('book_marks', ['id' => $bookMark->id, 'has_tags' => false]);
     }
 
@@ -84,7 +84,7 @@ class DeleteTagApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'has_tags' => true]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => true]);
     }
 
     public function test_ゴミ箱内のメモもhas_tagsがfalseになること(): void
@@ -97,7 +97,7 @@ class DeleteTagApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/tags/{$tag->id}");
 
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
     }
 
     public function test_ゴミ箱内のブックマークもhas_tagsがfalseになること(): void
@@ -149,7 +149,7 @@ class DeleteTagApiTest extends TestCase
         ]);
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'title' => '新タイトル']);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'title' => '新タイトル']);
     }
 
     public function test_タグを削除しても編集日時順の並びが変わらないこと(): void

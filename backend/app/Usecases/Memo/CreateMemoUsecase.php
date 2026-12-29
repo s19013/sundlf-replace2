@@ -17,7 +17,7 @@ class CreateMemoUsecase
         $user = Authenticated::user();
 
         $memo = DB::transaction(function () use ($request, $user) {
-            $memo = $user->articles()->create([
+            $memo = $user->memos()->create([
                 'title' => $request->input('title') ?? '',
                 'body' => $request->input('body') ?? '',
                 'star' => $request->input('stars') ?? 0,

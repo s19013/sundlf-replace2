@@ -124,7 +124,7 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->runImport();
 
         foreach ([1, 2, 3, 4] as $id) {
-            $this->assertDatabaseHas('articles', ['id' => $id, 'updated_at' => "2020-02-0{$id} 12:00:00", 'edited_at' => "2020-02-0{$id} 12:00:00"]);
+            $this->assertDatabaseHas('memos', ['id' => $id, 'updated_at' => "2020-02-0{$id} 12:00:00", 'edited_at' => "2020-02-0{$id} 12:00:00"]);
         }
         foreach ([1, 2] as $id) {
             $this->assertDatabaseHas('book_marks', ['id' => $id, 'updated_at' => "2020-03-0{$id} 12:00:00", 'edited_at' => "2020-03-0{$id} 12:00:00"]);
@@ -137,10 +137,10 @@ class ImportLegacyDataCommandTest extends TestCase
 
         $this->runImport();
 
-        $this->assertDatabaseHas('articles', ['id' => 1, 'has_tags' => true]);
-        $this->assertDatabaseHas('articles', ['id' => 2, 'has_tags' => false]);
-        $this->assertDatabaseHas('articles', ['id' => 3, 'has_tags' => false]);
-        $this->assertDatabaseHas('articles', ['id' => 4, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => 1, 'has_tags' => true]);
+        $this->assertDatabaseHas('memos', ['id' => 2, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => 3, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => 4, 'has_tags' => false]);
         $this->assertDatabaseHas('book_marks', ['id' => 1, 'has_tags' => true]);
         $this->assertDatabaseHas('book_marks', ['id' => 2, 'has_tags' => false]);
     }
@@ -170,12 +170,12 @@ class ImportLegacyDataCommandTest extends TestCase
 
         $this->runImport();
 
-        $this->assertDatabaseMissing('article_tags', ['article_id' => 5]);
+        $this->assertDatabaseMissing('memo_tags', ['memo_id' => 5]);
         $this->assertDatabaseMissing('book_mark_tags', ['book_mark_id' => 3]);
-        $this->assertDatabaseHas('articles', ['id' => 5, 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => 5, 'has_tags' => false]);
         $this->assertDatabaseHas('book_marks', ['id' => 3, 'has_tags' => false]);
         // 所有者が同じ紐付けは今までどおり取り込む
-        $this->assertDatabaseHas('article_tags', ['article_id' => 1, 'tag_id' => 1]);
+        $this->assertDatabaseHas('memo_tags', ['memo_id' => 1, 'tag_id' => 1]);
         $this->assertDatabaseHas('book_mark_tags', ['book_mark_id' => 1, 'tag_id' => 1]);
     }
 
@@ -207,7 +207,7 @@ class ImportLegacyDataCommandTest extends TestCase
         $this->runImport();
 
         foreach ([1, 2, 3, 4] as $id) {
-            $this->assertDatabaseHas('articles', ['id' => $id, 'count' => $id * 10]);
+            $this->assertDatabaseHas('memos', ['id' => $id, 'count' => $id * 10]);
         }
         foreach ([1, 2] as $id) {
             $this->assertDatabaseHas('book_marks', ['id' => $id, 'count' => $id * 100]);
@@ -231,7 +231,7 @@ class ImportLegacyDataCommandTest extends TestCase
 
         $this->runImport();
 
-        $this->assertDatabaseHas('article_tags', ['article_id' => 5, 'tag_id' => 1]);
+        $this->assertDatabaseHas('memo_tags', ['memo_id' => 5, 'tag_id' => 1]);
         $this->assertDatabaseHas('tags', ['id' => 1, 'count' => 2]);
         $this->assertDatabaseHas('tags', ['id' => 3, 'count' => 0]);
     }
@@ -267,8 +267,8 @@ class ImportLegacyDataCommandTest extends TestCase
 
         $this->runImport();
 
-        $this->assertDatabaseHas('articles', ['id' => 5, 'edited_at' => '2020-04-01 00:00:00']);
-        $this->assertDatabaseHas('articles', ['id' => 6, 'edited_at' => $now]);
+        $this->assertDatabaseHas('memos', ['id' => 5, 'edited_at' => '2020-04-01 00:00:00']);
+        $this->assertDatabaseHas('memos', ['id' => 6, 'edited_at' => $now]);
         $this->assertDatabaseHas('book_marks', ['id' => 3, 'edited_at' => '2020-04-02 00:00:00']);
         $this->assertDatabaseHas('book_marks', ['id' => 4, 'edited_at' => $now]);
         $this->assertDatabaseHas('tags', ['id' => 3, 'edited_at' => '2020-04-03 00:00:00']);

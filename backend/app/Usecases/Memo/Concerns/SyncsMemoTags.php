@@ -11,7 +11,7 @@ trait SyncsMemoTags
     /**
      * ログインユーザーが所有するタグに絞り込んだ上でメモへの紐付けを同期し、
      * 新しく付与されたタグは使用回数(`tags.count`)をincrease、外されたタグはdecreaseする。
-     * `has_tags`(`articles`)は中間モデル(MemoTag)のイベントで同期される。
+     * `has_tags`(`memos`)は中間モデル(MemoTag)のイベントで同期される。
      * タグの付け替えはユーザーによる編集とみなすため、戻り値で増減の有無を返し、呼び出し側で`edited_at`を更新する。
      *
      * 中間テーブルへのINSERTは外部キー検査で`tags`の行に共有ロックを取り、その後の`increment('count')`は同じ行に排他ロックを取る。

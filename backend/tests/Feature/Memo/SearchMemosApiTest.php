@@ -175,7 +175,7 @@ class SearchMemosApiTest extends TestCase
         $user = User::factory()->create();
         $memo = Memo::factory()->create(['user_id' => $user->id]);
         $memoMarkedAsTagged = Memo::factory()->create(['user_id' => $user->id]);
-        DB::table('articles')->where('id', $memoMarkedAsTagged->id)->update(['has_tags' => true]);
+        DB::table('memos')->where('id', $memoMarkedAsTagged->id)->update(['has_tags' => true]);
 
         $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query([
             'is_tag_not_attached' => '1',
@@ -595,8 +595,8 @@ class SearchMemosApiTest extends TestCase
     {
         $older = Memo::factory()->create(['user_id' => $user->id, 'edited_at' => '2026-01-01 00:00:00']);
         $newer = Memo::factory()->create(['user_id' => $user->id, 'edited_at' => '2026-01-02 12:00:00']);
-        DB::table('articles')->where('id', $older->id)->update(['updated_at' => '2026-01-05 00:00:00']);
-        DB::table('articles')->where('id', $newer->id)->update(['updated_at' => '2026-01-04 00:00:00']);
+        DB::table('memos')->where('id', $older->id)->update(['updated_at' => '2026-01-05 00:00:00']);
+        DB::table('memos')->where('id', $newer->id)->update(['updated_at' => '2026-01-04 00:00:00']);
 
         return [$older, $newer];
     }

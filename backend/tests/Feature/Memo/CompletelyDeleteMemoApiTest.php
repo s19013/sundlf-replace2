@@ -32,7 +32,7 @@ class CompletelyDeleteMemoApiTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson(['messages' => ['完全削除対象を完全削除しました。']]);
-        $this->assertDatabaseMissing('articles', ['id' => $memo->id]);
+        $this->assertDatabaseMissing('memos', ['id' => $memo->id]);
     }
 
     public function test_完全削除すると中間テーブルの紐付けも削除されること(): void
@@ -45,7 +45,7 @@ class CompletelyDeleteMemoApiTest extends TestCase
 
         $this->actingAs($user)->spaDelete("/api/memos/{$memo->id}/completely");
 
-        $this->assertDatabaseMissing('article_tags', ['article_id' => $memo->id]);
+        $this->assertDatabaseMissing('memo_tags', ['memo_id' => $memo->id]);
     }
 
     public function test_複数タグ付きメモを完全削除するとすべてのタグのcountがdecreaseすること(): void
@@ -97,7 +97,7 @@ class CompletelyDeleteMemoApiTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJson(['messages' => ['ゴミ箱にないメモは完全削除できません。']]);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id]);
     }
 
     public function test_未認証の場合401が返ること(): void

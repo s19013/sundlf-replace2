@@ -37,7 +37,7 @@ class CreateMemoApiTest extends TestCase
         $response->assertJsonStructure(['id']);
     }
 
-    public function test_作成するとarticlesテーブルにレコードが作成されること(): void
+    public function test_作成するとmemosテーブルにレコードが作成されること(): void
     {
         $user = User::factory()->create();
 
@@ -47,7 +47,7 @@ class CreateMemoApiTest extends TestCase
             'stars' => 3,
         ]);
 
-        $this->assertDatabaseHas('articles', [
+        $this->assertDatabaseHas('memos', [
             'user_id' => $user->id,
             'title' => '新規メモ',
             'body' => '本文',
@@ -67,7 +67,7 @@ class CreateMemoApiTest extends TestCase
 
         $memoId = $response->json('id');
 
-        $this->assertDatabaseHas('article_tags', ['article_id' => $memoId, 'tag_id' => $tag->id]);
+        $this->assertDatabaseHas('memo_tags', ['memo_id' => $memoId, 'tag_id' => $tag->id]);
         $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 1]);
     }
 
@@ -81,7 +81,7 @@ class CreateMemoApiTest extends TestCase
             'tags' => [$tag->id],
         ]);
 
-        $this->assertDatabaseHas('articles', ['id' => $response->json('id'), 'has_tags' => true]);
+        $this->assertDatabaseHas('memos', ['id' => $response->json('id'), 'has_tags' => true]);
     }
 
     public function test_タグを指定せずに作成するとhas_tagsがfalseになること(): void
@@ -92,7 +92,7 @@ class CreateMemoApiTest extends TestCase
             'title' => '新規メモ',
         ]);
 
-        $this->assertDatabaseHas('articles', ['id' => $response->json('id'), 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => $response->json('id'), 'has_tags' => false]);
     }
 
     public function test_他人のタグidのみを指定して作成するとhas_tagsがfalseになること(): void
@@ -105,7 +105,7 @@ class CreateMemoApiTest extends TestCase
             'tags' => [$otherTag->id],
         ]);
 
-        $this->assertDatabaseHas('articles', ['id' => $response->json('id'), 'has_tags' => false]);
+        $this->assertDatabaseHas('memos', ['id' => $response->json('id'), 'has_tags' => false]);
     }
 
     public function test_他人のタグidを指定しても紐付かないこと(): void
@@ -124,7 +124,7 @@ class CreateMemoApiTest extends TestCase
         $memoId = $response->json('id');
         $this->assertNotNull($memoId);
 
-        $this->assertDatabaseMissing('article_tags', ['article_id' => $memoId, 'tag_id' => $otherTag->id]);
+        $this->assertDatabaseMissing('memo_tags', ['memo_id' => $memoId, 'tag_id' => $otherTag->id]);
         $this->assertDatabaseHas('tags', ['id' => $otherTag->id, 'count' => 0]);
     }
 

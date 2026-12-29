@@ -75,7 +75,7 @@ class FetchMemoApiTest extends TestCase
         }
         $fetchedAt = $editedAt->copy()->addMinute()->toIso8601String();
         // 取得後に、編集以外の理由で行だけが更新された状態にする
-        DB::table('articles')->where('id', $memo->id)->update(['updated_at' => $editedAt->copy()->addMinutes(5)]);
+        DB::table('memos')->where('id', $memo->id)->update(['updated_at' => $editedAt->copy()->addMinutes(5)]);
 
         $response = $this->actingAs($user)->spaGet("/api/memos/{$memo->id}?".http_build_query(['fetched_at' => $fetchedAt]));
 

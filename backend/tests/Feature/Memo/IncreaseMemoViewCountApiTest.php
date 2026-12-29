@@ -29,7 +29,7 @@ class IncreaseMemoViewCountApiTest extends TestCase
         $response = $this->actingAs($user)->spaPost("/api/memos/view-count/increase/{$memo->id}");
 
         $response->assertStatus(200);
-        $this->assertDatabaseHas('articles', ['id' => $memo->id, 'count' => 1]);
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'count' => 1]);
     }
 
     public function test_edited_atが更新されないこと(): void
