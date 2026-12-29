@@ -18,13 +18,13 @@
 
 ## user_id
 
-`users.id` を参照する外部キー。1ユーザーは複数のメモ(articles)を持つ。
+`users.id` を参照する外部キー。1ユーザーは複数のメモを持つ。
 
 # 制約
 
 ## user_id
 
-外部キー制約（`articles_user_id_foreign`）。`ON DELETE CASCADE` のため、参照先のユーザーが削除されると、このメモも同時に削除される。
+外部キー制約（`memos_user_id_foreign`）。`ON DELETE CASCADE` のため、参照先のユーザーが削除されると、このメモも同時に削除される。
 
 # インデックス
 
@@ -57,8 +57,7 @@
 
 # 備考
 
-旧システムでは`article`という名前を使っていた。
-テーブル名を変えるのは面倒なのでこれをそのままメモのテーブルとする
+旧システムでは`articles`という名前のテーブルだった。旧データの移行（`legacy:import`）では、旧DBの`articles`を読み込んでこのテーブルへ入れる。
 
 ## updated_at と edited_at
 
@@ -81,7 +80,7 @@
 
 ## has_tags
 
-- 中間テーブル（`article_tags`）から導出する値。中間モデル（`MemoTag`）のイベントと、タグ削除（`DeleteTagUsecase`）だけが書く。ゴミ箱内のメモも同期対象。
+- 中間テーブル（`memo_tags`）から導出する値。中間モデル（`MemoTag`）のイベントと、タグ削除（`DeleteTagUsecase`）だけが書く。ゴミ箱内のメモも同期対象。
 - 同期は Eloquent Builder の `update()` で行うため、`updated_at` は更新され、`edited_at` は変わらない。
 - #127 で `article_statuses` に分離していたが、タグなし検索を本体のインデックスだけで行うため、#134 で本体に戻した。
 

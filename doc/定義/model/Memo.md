@@ -1,12 +1,12 @@
 # テーブル 属性
 
-[articles.md](../db/articles.md)
+[memos.md](../db/memos.md)
 
 count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
 
 has_tags(タグもちフラグ)は本体で持つ。既定値は false、boolean にキャストする。中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
 
-edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [articles.md](../db/articles.md) を参照。
+edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [memos.md](../db/memos.md) を参照。
 
 # 追加属性
 
@@ -81,7 +81,7 @@ deleted_at を nullにする
 
 ## tags
 
-中間テーブル(article_tags) 経由でタグを取得
+中間テーブル(memo_tags) 経由でタグを取得
 
 # 備考
 

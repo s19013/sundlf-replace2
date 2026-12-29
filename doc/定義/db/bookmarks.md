@@ -24,7 +24,7 @@
 
 ## user_id
 
-外部キー制約（`book_marks_user_id_foreign`）。`ON DELETE CASCADE` のため、参照先のユーザーが削除されると、このブックマークも同時に削除される。
+外部キー制約（`bookmarks_user_id_foreign`）。`ON DELETE CASCADE` のため、参照先のユーザーが削除されると、このブックマークも同時に削除される。
 
 # インデックス
 
@@ -33,11 +33,12 @@
 | `(user_id, deleted_at, edited_at)`           | 通常一覧・ゴミ箱一覧の編集日時順。外部キーにも使う |
 | `(user_id, has_tags, deleted_at, edited_at)` | タグなし検索の絞り込みと編集日時順                 |
 
-インデックスの設計理由と更新への影響は、[`articles.md`](./articles.md)の「インデックス」と同じ。
+インデックスの設計理由と更新への影響は、[`memos.md`](./memos.md)の「インデックス」と同じ。
 
 # 備考
 
+旧システムでは`book_marks`という名前のテーブルだった。旧データの移行（`legacy:import`）では、旧DBの`book_marks`を読み込んでこのテーブルへ入れる。
 
-`count` の扱い、`updated_at` と `edited_at` の違い、`has_tags` の同期方法は、[`articles.md`](./articles.md)と同じ。編集とみなす属性は、タイトル・URL・星・タグ。
+`count` の扱い、`updated_at` と `edited_at` の違い、`has_tags` の同期方法は、[`memos.md`](./memos.md)と同じ。編集とみなす属性は、タイトル・URL・星・タグ。
 
 ブックマークの API はまだ無いため、現時点ではデータ層（テーブル・モデル・同期処理）だけが対象。
