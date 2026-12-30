@@ -1,13 +1,13 @@
 # カラム
 
-| カラム名   | ラベル       | 型                  | nullable | デフォルト値 | インデックス | 備考                                         |
-| ---------- | ------------ | ------------------- | -------- | ------------ | ------------ | -------------------------------------------- |
-| id         | ID           | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                       |
-| name       | タグ名       | varchar(255)        | false    |              | false        |                                              |
-| user_id    | ユーザーID   | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）、`tags_user_id_index` |
-| count      | 使用回数     | bigint(20) UNSIGNED | false    | 0            | false        | 紐づくメモとブックマークの数（下記「count」参照） |
-| created_at | 作成日時     | timestamp           | true     | NULL         | false        |                                              |
-| updated_at | 行の更新日時 | timestamp           | true     | NULL         | false        | 行を更新するたびに変わる（Laravel 標準）     |
+| カラム名   | ラベル       | 型                  | nullable | デフォルト値 | インデックス | 備考                                                                      |
+| ---------- | ------------ | ------------------- | -------- | ------------ | ------------ | ------------------------------------------------------------------------- |
+| id         | ID           | bigint(20) UNSIGNED | false    |              | true         | 主キー、AUTO_INCREMENT                                                    |
+| name       | タグ名       | varchar(255)        | false    |              | false        |                                                                           |
+| user_id    | ユーザーID   | bigint(20) UNSIGNED | false    |              | true         | 外部キー（`users.id`）、`tags_user_id_index`                              |
+| count      | 使用回数     | bigint(20) UNSIGNED | false    | 0            | false        | 紐づくメモとブックマークの数（下記「count」参照）                         |
+| created_at | 作成日時     | timestamp           | true     | NULL         | false        |                                                                           |
+| updated_at | 行の更新日時 | timestamp           | true     | NULL         | false        | 行を更新するたびに変わる（Laravel 標準）                                  |
 | edited_at  | 編集日時     | timestamp           | false    |              | true         | ユーザーがタグ名を編集した日時、`(user_id, edited_at)` の複合インデックス |
 
 # リレーション
@@ -63,5 +63,3 @@ DBの既定の`utf8mb4_unicode_ci`は濁点・半濁点を区別せず、「バ�
 ## 削除について
 
 論理削除は行わず、物理削除する。
-
-特段問題なければ削除予定
