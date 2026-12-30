@@ -2,13 +2,15 @@
 
 [tags](../db/tags.md)
 
-count(使用回数)は本体で持つ。integer にキャストする。メモ関連のUsecaseだけが増減するため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
+## count(使用回数)
 
-edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [tags.md](../db/tags.md) を参照。
+- 本体で持ち、integer にキャストする。
+- メモ関連のUsecaseだけが増減するため、`$fillable` には含めない。
+- `$attributes` にも入れず、INSERT は DB の既定値 0 に任せる。作成直後のメモリ上の値は、`DefaultsCountToZero` トレイトが `created` で 0 にする。
 
-# 追加属性
+## edited_at(編集日時)
 
-なし
+datetime にキャストする。`updated_at`(行の更新日時)との違いは [tags.md](../db/tags.md) を参照。
 
 # 関数
 
@@ -35,9 +37,7 @@ user_id と 引数userId が同じなら true
 
 増減の対象は `tags.count`。`tags.updated_at` は変わるが、`tags.edited_at` は変わらない(タグ検索の編集日時順に影響しない)。
 
-当初は「リポジトリに作成予定」としていたが、実装ではモデルやリポジトリにメソッドは作らず、
-メモ関連のUsecase内で増減処理(`increment('count')` / `decrement('count')`)を直接呼んでいる。
-(複数のタグをまとめて増減したいため)
+複数のタグをまとめて増減するため、モデルやリポジトリにメソッドは作らず、メモ関連のUsecase内で `increment('count')` / `decrement('count')` を直接呼ぶ。
 
 | タイミング | 増減                                       | 実装場所                                        |
 | ---------- | ------------------------------------------ | ----------------------------------------------- |
@@ -47,4 +47,4 @@ user_id と 引数userId が同じなら true
 | 復元       | 変化なし(論理削除時に減算していないため)   | `Usecases/Memo/SalvageMemoUsecase.php`          |
 | 完全削除   | 紐付いている全タグを -1(ブックマークも同じ) | `Usecases/Concerns/CompletelyDeletesEntry.php`  |
 
-※ 作成・更新時は、増減の対象を「紐付け状態が実際に変化したタグ」だけに絞っている(変化のないタグは増減しない)。
+※ 作成・更新時は、紐付け状態が実際に変化したタグだけを増減する。

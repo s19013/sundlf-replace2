@@ -31,9 +31,8 @@
 
 ## memo_id + tag_id (新規)
 
-unique制約
-データベース側でも、同一の組み合わせが重複登録されないように制限をかける
+unique制約。同じ組み合わせの重複登録を、データベース側でも防ぐ。
 
 # 備考
 
-以前はタグが一つも紐付いていない状態を`tag_id = NULL`の行で表現していたが、`has_tags`カラム（現在は[`memos.md`](./memos.md)）に意味を統合したため`tag_id`をNOT NULLに変更した。この中間テーブルに`tag_id`がNULLの行は今後作らない。
+以前は、タグが1つも紐付いていない状態を`tag_id = NULL`の行で表していた。この意味を`has_tags`カラム（現在は[`memos.md`](./memos.md)）に統合したため、`tag_id`をNOT NULLに変更した。`tag_id`がNULLの行は今後作らない。
