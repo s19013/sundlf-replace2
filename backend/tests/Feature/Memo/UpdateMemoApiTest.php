@@ -179,6 +179,24 @@ class UpdateMemoApiTest extends TestCase
         $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
     }
 
+    public function test_tagsにnullを送ると全てのタグが外れて使用回数が減ること(): void
+    {
+        $user = User::factory()->create();
+        $memo = Memo::factory()->create(['user_id' => $user->id]);
+        $tag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
+        $memo->tags()->attach($tag->id);
+
+        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+            'tags' => null,
+            'fetched_at' => now()->toIso8601String(),
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertJsonCount(0, 'memo.tags');
+        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
+    }
+
     public function test_タグ無しのメモにタグを付けるとhas_tagsがtrueになること(): void
     {
         $user = User::factory()->create();
