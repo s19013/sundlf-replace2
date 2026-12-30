@@ -80,7 +80,7 @@ get /api/memos/search
 keyword:['nullable', 'string']
 item_number:['nullable', 'integer', 'min:1', 'max:100']
 page:['nullable', 'integer', 'min:1']
-sort:['nullable', 'string', 'in:edited_at,created_at,title,count,random']
+sort:['nullable', 'string', 'in:edited_at,created_at,deleted_at,title,count,random']
 target:['nullable', 'string', 'in:title,body,both']
 is_tag_not_attached:['nullable', 'boolean']
 exact_match_tags:['nullable', 'array']
@@ -135,7 +135,8 @@ is_in_trashbox:['nullable', 'boolean']
 
 - 並び順は`sort`で指定した項目の降順。値が同じメモ同士は`id`の降順で決まる(ページ間で重複・欠落しないようにするため)。
 - `sort=edited_at`(既定)と`edited_at_range_*`は、ユーザーが内容を編集した日時(`memos.edited_at`)を使う。行の更新日時(`updated_at`)は、タグ削除による`has_tags`の変化などでも変わるため使わない(`memos.md`参照)。
-- ゴミ箱への移動・復元でも`edited_at`は変わらないため、ゴミ箱一覧も編集した順に並ぶ。
+- ゴミ箱への移動・復元でも`edited_at`は変わらないため、`sort`を指定しなければゴミ箱一覧も編集した順に並ぶ。ゴミ箱に入れた順に並べるときは、`is_in_trashbox=true`と一緒に`sort=deleted_at`を指定する。
+- ゴミ箱以外の検索で`sort=deleted_at`を指定した場合、`deleted_at`は全件 NULL なので`id`の降順になる。
 - `is_tag_not_attached`は本体の`memos.has_tags`で判定する(`(user_id, has_tags, deleted_at, edited_at)`のインデックスを使う)。
 - 本文が NULL のメモは、マイナス検索では本文が空文字のメモとして扱う(除外されない)。
 - `sort=random`はリクエストごとにシャッフルされるため、ページを切り替えると同じメモが再び現れたり、抜けたりすることがある。ページ間の整合性は保証しない。
