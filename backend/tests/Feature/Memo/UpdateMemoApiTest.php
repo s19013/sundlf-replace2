@@ -163,38 +163,25 @@ class UpdateMemoApiTest extends TestCase
         $this->assertSame($newTagEditedAt, $freshNewTag->edited_at->toIso8601String());
     }
 
-    public function test_タグを全て外すとhas_tagsがfalseになること(): void
+    public function test_tagsに空配列かnullを送ると全てのタグが外れて使用回数が減ること(): void
     {
         $user = User::factory()->create();
-        $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $tag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
-        $memo->tags()->attach($tag->id);
 
-        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
-            'tags' => [],
-            'fetched_at' => now()->toIso8601String(),
-        ]);
+        foreach ([[], null] as $emptyTags) {
+            $memo = Memo::factory()->create(['user_id' => $user->id]);
+            $tag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
+            $memo->tags()->attach($tag->id);
 
-        $response->assertStatus(200);
-        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
-    }
+            $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
+                'tags' => $emptyTags,
+                'fetched_at' => now()->toIso8601String(),
+            ]);
 
-    public function test_tagsにnullを送ると全てのタグが外れて使用回数が減ること(): void
-    {
-        $user = User::factory()->create();
-        $memo = Memo::factory()->create(['user_id' => $user->id]);
-        $tag = Tag::factory()->usageCount(1)->create(['user_id' => $user->id]);
-        $memo->tags()->attach($tag->id);
-
-        $response = $this->actingAs($user)->spaPatch("/api/memos/{$memo->id}", [
-            'tags' => null,
-            'fetched_at' => now()->toIso8601String(),
-        ]);
-
-        $response->assertStatus(200);
-        $response->assertJsonCount(0, 'memo.tags');
-        $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
-        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
+            $response->assertStatus(200);
+            $response->assertJsonCount(0, 'memo.tags');
+            $this->assertDatabaseHas('memos', ['id' => $memo->id, 'has_tags' => false]);
+            $this->assertDatabaseHas('tags', ['id' => $tag->id, 'count' => 0]);
+        }
     }
 
     public function test_タグ無しのメモにタグを付けるとhas_tagsがtrueになること(): void
