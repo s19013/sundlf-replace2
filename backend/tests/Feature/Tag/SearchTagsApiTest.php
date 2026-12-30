@@ -84,6 +84,17 @@ class SearchTagsApiTest extends TestCase
         $response->assertJsonPath('pagination.per_page', 10);
     }
 
+    public function test_item_numberに上限の50を指定できること(): void
+    {
+        $user = User::factory()->create();
+        Tag::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->spaGet('/api/tags?'.http_build_query(['item_number' => 50]));
+
+        $response->assertStatus(200);
+        $response->assertJsonPath('pagination.per_page', 50);
+    }
+
     public function test_他ユーザーのタグは対象にならないこと(): void
     {
         $user = User::factory()->create();
@@ -301,6 +312,17 @@ class SearchTagsApiTest extends TestCase
 
         $response->assertStatus(404);
         $response->assertJson(['messages' => ['見つかりませんでした。']]);
+    }
+
+    public function test_item_numberに上限を超える値を指定すると422が返ること(): void
+    {
+        $user = User::factory()->create();
+        Tag::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->spaGet('/api/tags?'.http_build_query(['item_number' => 51]));
+
+        $response->assertStatus(422);
+        $response->assertJsonValidationErrors('item_number');
     }
 
     public function test_pageに0を指定すると422が返ること(): void

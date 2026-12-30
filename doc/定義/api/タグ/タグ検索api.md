@@ -21,7 +21,7 @@ get `/api/tags`
 | 名前        | 型     | 必須 | デフォルト | 説明             |
 | ----------- | ------ | ---- | ---------- | ---------------- |
 | keywords    | string | no   | null       |                  |
-| item_number | int    | no   | 10         | 表示数           |
+| item_number | int    | no   | 10         | 表示数(1〜50)    |
 | page        | int    | no   | 1          | ページ番号(1以上) |
 | sort        | string | no   | edited_at  | 何でソートするか |
 
@@ -56,7 +56,7 @@ get `/api/tags`
 # バリデーション
 
 - `keywords`: `['nullable', 'string']`
-- `item_number`: `['nullable', 'integer', 'min:1']`
+- `item_number`: `['nullable', 'integer', 'min:1', 'max:50']`
 - `page`: `['nullable', 'integer', 'min:1']`
 - `sort`: `['nullable', 'string', 'in:name,count,created_at,edited_at']`
 
