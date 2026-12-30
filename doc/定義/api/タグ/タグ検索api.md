@@ -55,10 +55,10 @@ get `/api/tags`
 
 # バリデーション
 
-keywords:['nullable', 'string']
-item_number:['nullable', 'integer', 'min:1']
-page:['nullable', 'integer', 'min:1']
-sort:['nullable', 'string', 'in:name,count,created_at,edited_at']
+- `keywords`: `['nullable', 'string']`
+- `item_number`: `['nullable', 'integer', 'min:1']`
+- `page`: `['nullable', 'integer', 'min:1']`
+- `sort`: `['nullable', 'string', 'in:name,count,created_at,edited_at']`
 
 旧名の`sort=updated_at`は受け付けず、422 を返す(#134 で `edited_at` に改名)。
 
@@ -71,19 +71,9 @@ sort:['nullable', 'string', 'in:name,count,created_at,edited_at']
 
 # エラー
 
-## 検索結果なし
+## 検索結果なし、または存在しないページを指定
 
-ステータスコード:404
-
-```json
-{
-  "messages": ["見つかりませんでした。"]
-}
-```
-
-## 存在しないページを指定
-
-`page`が`last_page`を超えている場合など、そのページに表示するタグが無いときも、検索結果なしと同じ404を返す。
+`page`が`last_page`を超えている場合など、そのページに表示するタグが無いときも同じ404を返す。
 
 ステータスコード:404
 

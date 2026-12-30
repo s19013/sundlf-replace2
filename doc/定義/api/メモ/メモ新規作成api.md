@@ -37,11 +37,11 @@ post `/api/memos`
 
 # バリデーション
 
-title:['required', 'string', 'max:255']
-body:['nullable', 'string']
-stars:['nullable', 'integer', 'min:0', 'max:5']
-tags:['nullable', 'array']
-tags.\*:['integer']
+- `title`: `['required', 'string', 'max:255']`
+- `body`: `['nullable', 'string']`
+- `stars`: `['nullable', 'integer', 'min:0', 'max:5']`
+- `tags`: `['nullable', 'array']`
+- `tags.*`: `['integer']`
 
 # 処理の流れ
 
@@ -49,7 +49,7 @@ tags.\*:['integer']
   - 作成処理
   - 付与したタグがあれば、中間モデルのイベントで`memos.has_tags`を true にする
   - `edited_at`は`created_at`と同じ時刻にする
-  - 新しく付与されたタグはincrease
+  - 付与したタグの使用回数を増やす
 - レスポンス返却
 
 # エラー
@@ -62,5 +62,5 @@ tags.\*:['integer']
 
 # 備考
 
-- `body`が`null`(未送信・空文字の場合を含む)の場合は、`memos.body`に NULL を保存する。レスポンスのメモモデルでは、NULL の本文は空文字で返す。
+- `body`が`null`(未送信・空文字の場合を含む)の場合は、`memos.body`に NULL を保存する。
 - ログイン者が所有していないタグのidが指定された場合は無視され、紐付かない。

@@ -52,7 +52,7 @@ get /api/memos/search
 ```json
 {
   "memos": [
-    "めもモデル1",
+    "メモモデル1",
     :
   ],
   "pagination": {
@@ -64,7 +64,7 @@ get /api/memos/search
 }
 ```
 
-※ タグ情報は検索には使うがフロントには返す必要はない
+※ タグ情報は検索に使うだけで、フロントには返さなくてよい。
 
 ## pagination
 
@@ -77,28 +77,28 @@ get /api/memos/search
 
 # バリデーション
 
-keyword:['nullable', 'string']
-item_number:['nullable', 'integer', 'min:1', 'max:100']
-page:['nullable', 'integer', 'min:1']
-sort:['nullable', 'string', 'in:edited_at,created_at,deleted_at,title,count,random']
-target:['nullable', 'string', 'in:title,body,both']
-is_tag_not_attached:['nullable', 'boolean']
-exact_match_tags:['nullable', 'array']
-exact_match_tags.\*:['integer']
-partial_match_tags:['nullable', 'array']
-partial_match_tags.\*:['integer']
-exclusion_match_tags:['nullable', 'array']
-exclusion_match_tags.\*:['integer']
-stars:['nullable', 'integer', 'min:0', 'max:5']
-created_at_range_start:['nullable', 'date']
-created_at_range_end:['nullable', 'date']
-edited_at_range_start:['nullable', 'date']
-edited_at_range_end:['nullable', 'date']
-updated_at_range_start:['prohibited']
-updated_at_range_end:['prohibited']
+- `keyword`: `['nullable', 'string']`
+- `item_number`: `['nullable', 'integer', 'min:1', 'max:100']`
+- `page`: `['nullable', 'integer', 'min:1']`
+- `sort`: `['nullable', 'string', 'in:edited_at,created_at,deleted_at,title,count,random']`
+- `target`: `['nullable', 'string', 'in:title,body,both']`
+- `is_tag_not_attached`: `['nullable', 'boolean']`
+- `exact_match_tags`: `['nullable', 'array']`
+- `exact_match_tags.*`: `['integer']`
+- `partial_match_tags`: `['nullable', 'array']`
+- `partial_match_tags.*`: `['integer']`
+- `exclusion_match_tags`: `['nullable', 'array']`
+- `exclusion_match_tags.*`: `['integer']`
+- `stars`: `['nullable', 'integer', 'min:0', 'max:5']`
+- `created_at_range_start`: `['nullable', 'date']`
+- `created_at_range_end`: `['nullable', 'date']`
+- `edited_at_range_start`: `['nullable', 'date']`
+- `edited_at_range_end`: `['nullable', 'date']`
+- `is_in_trashbox`: `['nullable', 'boolean']`
+- `updated_at_range_start`: `['prohibited']`
+- `updated_at_range_end`: `['prohibited']`
 
-旧名のパラメータ(`sort=updated_at`、`updated_at_range_start`、`updated_at_range_end`)は受け付けず、422 を返す(#134 で `edited_at` に改名)。`updated_at_range_*` はルールに無いだけだと無視されてしまうため、`prohibited` で明示的に拒否している。
-is_in_trashbox:['nullable', 'boolean']
+旧名のパラメータ(`sort=updated_at`、`updated_at_range_start`、`updated_at_range_end`)は受け付けず、422 を返す(#134 で `edited_at` に改名)。`updated_at_range_*` はルールに書かないと無視されるだけなので、`prohibited` で明示的に拒否する。
 
 # 処理の流れ
 
@@ -109,19 +109,9 @@ is_in_trashbox:['nullable', 'boolean']
 
 # エラー
 
-## 検索結果なし
+## 検索結果なし、または存在しないページを指定
 
-ステータスコード:404
-
-```json
-{
-  "messages": ["見つかりませんでした。"]
-}
-```
-
-## 存在しないページを指定
-
-`page`が`last_page`を超えている場合など、そのページに表示するメモが無いときも、検索結果なしと同じ404を返す。
+`page`が`last_page`を超えている場合など、そのページに表示するメモが無いときも同じ404を返す。
 
 ステータスコード:404
 

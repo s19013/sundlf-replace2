@@ -51,13 +51,13 @@ patch `/api/memos/{id}`
 
 # バリデーション
 
-id:['required', 'integer']
-title:['sometimes', 'required', 'string', 'max:255']
-body:['nullable', 'string']
-stars:['nullable', 'integer', 'min:0', 'max:5']
-tags:['nullable', 'array']
-tags.\*:['integer']
-fetched_at:['required', 'date']
+- `id`: `['required', 'integer']`
+- `title`: `['sometimes', 'required', 'string', 'max:255']`
+- `body`: `['nullable', 'string']`
+- `stars`: `['nullable', 'integer', 'min:0', 'max:5']`
+- `tags`: `['nullable', 'array']`
+- `tags.*`: `['integer']`
+- `fetched_at`: `['required', 'date']`
 
 `fetched_at`は必須。楽観的排他制御(競合検出)を回避して更新できないようにするため。
 
@@ -69,7 +69,7 @@ fetched_at:['required', 'date']
   - 対象メモを行ロック(`lockForUpdate`)して再取得
   - メモの`edited_at`と`fetched_at`を比較(楽観的排他制御)
   - 更新作業
-  - 新しく付与されたタグはincrease,外されたタグはdecrease
+  - 新しく付与されたタグの使用回数を増やし、外されたタグの使用回数を減らす
 - レスポンス返却
 
 # エラー
@@ -80,22 +80,11 @@ fetched_at:['required', 'date']
 
 ステータスコード:422
 
-## メモが取得できなかった
+## メモが取得できなかった、または作成者とログイン者のidが違う
 
-論理削除済み、物理削除済みなど
-(行ロックを取得した時点で既に削除されていた場合も同じ)
+論理削除済み、物理削除済みなどで取得できない場合。行ロックを取得した時点で既に削除されていた場合も同じ。
 
-ステータスコード:404
-
-```json
-{
-  "messages": ["メモが見つかりませんでした。"]
-}
-```
-
-## メモの作成者とログイン者のidが違う
-
-他人のメモの存在を推測できないようにするため、403ではなく404を返す。本文も「メモが取得できなかった」場合と同一にする。
+他人のメモの存在を推測できないようにするため、idが違う場合も403ではなく404を返し、本文も同じにする。
 
 ステータスコード:404
 
