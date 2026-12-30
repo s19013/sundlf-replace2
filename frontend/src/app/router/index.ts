@@ -28,19 +28,11 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  const authStore = useAuthStore()
+  // ガードによるリダイレクトの場合は、リダイレクト元への移動時に確認済みなので省く
+  const origin = to.redirectedFrom
+  if (origin?.meta.requiresAuth || origin?.meta.guestOnly) return
 
-  // セッションはサーバーにある、トークンが失効してる可能性がある、別タブでログアウトしてる可能性がある
-  // なので毎度サーバーに確認をとる必要がある。
-  try {
-    await authStore.checkAuth()
-  } catch (error) {
-    console.error('Auth check failed:', error)
-    // ネットワークエラーなどで失敗した場合はログインページへリダイレクト
-    if (to.meta.requiresAuth) {
-      return { name: 'auth.login' }
-    }
-  }
+  await useAuthStore().checkAuth()
 })
 
 router.beforeEach(authUserGuard.routeGuard)

@@ -20,7 +20,7 @@ class SearchMemoRequest extends FormRequest
             'keyword' => ['nullable', 'string'],
             'item_number' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
-            'sort' => ['nullable', 'string', 'in:edited_at,created_at,title,count,random'],
+            'sort' => ['nullable', 'string', 'in:edited_at,created_at,deleted_at,title,count,random'],
             'target' => ['nullable', 'string', 'in:title,body,both'],
             'is_tag_not_attached' => ['nullable', 'boolean'],
             'exact_match_tags' => ['nullable', 'array'],

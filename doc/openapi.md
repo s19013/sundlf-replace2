@@ -1,19 +1,18 @@
 # OpenAPI 型生成ドキュメント
 
-このプロジェクトでは
-
-- dedoc/scramble
-  を使い、Laravel のリクエスト・レスポンスを TypeScript の型として出力している
+`dedoc/scramble` を使い、Laravel のリクエスト・レスポンスを TypeScript の型として出力している。
 
 # コマンド
 
-`mise generate:openapi`
+```bash
+mise generate:openapi
+```
 
-laravelコンテナで,dedoc/scrambleを使いリクエストレスポンス情報をopenapiのjsonとして出力
-↓
-vueコンテナに移動
-↓
-schema.d.ts化
+実行される処理は次のとおり。
+
+1. laravelコンテナで、`dedoc/scramble`がリクエスト・レスポンス情報をOpenAPIのjsonとして出力する
+2. jsonをvueコンテナに移す
+3. jsonを`schema.d.ts`に変換する
 
 # 参照
 

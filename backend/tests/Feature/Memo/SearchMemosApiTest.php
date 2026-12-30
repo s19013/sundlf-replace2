@@ -543,6 +543,30 @@ class SearchMemosApiTest extends TestCase
         $this->assertSame($memos->pluck('id')->sortDesc()->values()->all(), $ids);
     }
 
+    public function test_ゴミ箱検索でsortにdeleted_atを指定するとゴミ箱に入れた日時の新しい順に取得できること(): void
+    {
+        $user = User::factory()->create();
+        // 編集日時順やid順では逆の並びになるデータにする
+        $trashedLater = Memo::factory()->create([
+            'user_id' => $user->id,
+            'edited_at' => '2026-01-01 00:00:00',
+            'deleted_at' => '2026-01-04 00:00:00',
+        ]);
+        $trashedEarlier = Memo::factory()->create([
+            'user_id' => $user->id,
+            'edited_at' => '2026-01-02 00:00:00',
+            'deleted_at' => '2026-01-03 00:00:00',
+        ]);
+
+        $response = $this->actingAs($user)->spaGet('/api/memos/search?'.http_build_query([
+            'is_in_trashbox' => 1,
+            'sort' => 'deleted_at',
+        ]));
+
+        $response->assertStatus(200);
+        $this->assertSame([$trashedLater->id, $trashedEarlier->id], $response->json('memos.*.id'));
+    }
+
     public function test_sortにrandomを指定してもpaginationが返ること(): void
     {
         $user = User::factory()->create();

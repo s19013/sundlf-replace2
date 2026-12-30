@@ -45,11 +45,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function checkAuth() {
-    if (user.value) return
-
     isLoading.value = true
     try {
-      // ページ移動やリロード時にuserが破棄された場合は再度取得
+      // 別タブでのログアウトやセッション切れを検出するため、userを保持していても毎回サーバーに確認する
       user.value = await getCurrentUser()
     } catch {
       user.value = null

@@ -1,10 +1,8 @@
 # PrimeVueでMDIアイコンを使う方法
 
-vuetifyと違いprimevueでmdiを使う場合にはSvgIconコンポーネントを使う必要がある。
+Vuetifyと違い、PrimeVueでMDIを使うにはSvgIconコンポーネントが必要。SvgIconは`main.ts`で読み込んでいるため、どこでも呼び出せる。
 
-SvgIconコンポーネントは`main.ts`で読み込んでいるためどこでも呼び出せる
-
-まず、使いたいアイコンのパスを`@mdi/js`からインポートする:
+使いたいアイコンのパスを`@mdi/js`からインポートし、`path`に渡す。
 
 ```vue
 <script>

@@ -34,7 +34,7 @@ post `/api/tags`
 
 # バリデーション
 
-name:['required']
+- `name`: `['required']`
 
 # 処理の流れ
 
@@ -56,5 +56,3 @@ name:['required']
   "messages": ["{タグ名}はすでに登録されています。"]
 }
 ```
-
-# 備考

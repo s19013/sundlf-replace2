@@ -1,8 +1,8 @@
-snap でインストール
+# lefthook
 
----
+snap でインストールする。
 
-権限を与えないと動かない
+スクリプトに実行権限を与えないと動かない。
 
 ```sh
 chmod +x .lefthook/pre-commit/*.sh

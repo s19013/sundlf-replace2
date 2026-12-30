@@ -2,11 +2,20 @@
 
 [memos.md](../db/memos.md)
 
-count(閲覧数)は本体で持つ。integer にキャストする。閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。`$attributes` にも入れず(INSERT は DB の既定値 0 に任せる)、作成直後のメモリ上の値は `DefaultsCountToZero` トレイトが `created` で 0 にする。
+## count(閲覧数)
 
-has_tags(タグもちフラグ)は本体で持つ。既定値は false、boolean にキャストする。中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
+- 本体で持ち、integer にキャストする。
+- 閲覧数の加算(`countIncrease`)だけが書くため、`$fillable` には含めない。
+- `$attributes` にも入れず、INSERT は DB の既定値 0 に任せる。作成直後のメモリ上の値は、`DefaultsCountToZero` トレイトが `created` で 0 にする。
 
-edited_at(編集日時)は datetime にキャストする。`updated_at`(行の更新日時)との違いは [memos.md](../db/memos.md) を参照。
+## has_tags(タグもちフラグ)
+
+- 本体で持ち、boolean にキャストする。既定値は false。
+- 中間モデルのイベントとタグ削除だけが書くため、`$fillable` には含めない。
+
+## edited_at(編集日時)
+
+datetime にキャストする。`updated_at`(行の更新日時)との違いは [memos.md](../db/memos.md) を参照。
 
 # 追加属性
 
@@ -18,9 +27,9 @@ deleted_at->copy()->addDays(削除までの期間 - 通知を出す日数)->isNo
 
 - 削除までの期間: `DAYS_UNTIL_PERMANENT_DELETE` = 30(日)
 - 通知を出す日数: `DEADLINE_WARNING_DAYS` = 7(日)
-- つまり、論理削除から23日経過した時点(ちょうど23日後を含む)から true になる。
-- `deleted_at`が null(論理削除されていない)の場合は false。
-- 上記の定数・判定は`Trashable`トレイト(`backend/app/Models/Concerns/Trashable.php`)に定義されている。
+- 論理削除から23日経過した時点(ちょうど23日後を含む)から true になる。
+- `deleted_at`が null(論理削除されていない)の場合は false になる。
+- 定数と判定は`Trashable`トレイト(`backend/app/Models/Concerns/Trashable.php`)にある。
 
 ## isInTrash
 
@@ -94,7 +103,7 @@ deleted_at を nullにする
 
 ### ゴミ箱
 
-論理扱いされている状態
+論理削除されている状態。
 通常の一覧･検索･閲覧･編集には表示されない。
 ゴミ箱関連の画面でのみ表示される。
 
