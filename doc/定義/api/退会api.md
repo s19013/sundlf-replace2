@@ -36,6 +36,25 @@ post `/api/user/cancel-membership`
 
 # エラー
 
+## ログインしていない
+
+`auth:sanctum`が返すLaravel標準のエラー。キーは`messages`ではなく`message`。
+
+ステータスコード:401
+
+```json
+{
+  "message": "Unauthenticated."
+}
+```
+
+## 削除に失敗した
+
+DBのエラーなどで物理削除に失敗した場合。ユーザーは削除されずに残る。
+ログアウトは物理削除より前に行うため、ログイン状態は失われる。やり直すには再ログインが必要。
+
+ステータスコード:500
+
 # 備考
 
 ## 削除したユーザーの行を復活させないための注意
@@ -46,4 +65,4 @@ post `/api/user/cancel-membership`
 - `Auth::guard('web')->logout()`は、remember tokenがあるとそれを更新するために`save()`を呼ぶ。物理削除より後に呼んではいけない。
 - `RecordLastUsedAt`ミドルウェアは、全APIの処理後に`$request->user()`の`last_used_at`を`save()`する。`web`ガードでログアウトしても`sanctum`ガードはユーザーを保持し続けるため、`Auth::forgetGuards()`も必要。
 
-実装時は、`last_used_at`が前日以前のユーザーが退会しても`users`に行が残らないことをテストする。
+実装時は、`last_used_at`が前日以前のユーザーが退会しても`users`に行が残らないことをテストする。物理削除に失敗したときのログイン状態も、「処理の流れ」からの判断なのでテストで確認する。
